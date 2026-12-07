@@ -1,0 +1,237 @@
+import type { DataPackage, Field } from '@/lib/data';
+
+import { num } from './format';
+
+export type LlmsContext = {
+  siteUrl: string;
+  dataVersion: string;
+  cdnUrl: string;
+  repoUrl: string;
+  orgUrl: string;
+  jsonZipUrl: string;
+  csvZipUrl: string;
+  releaseUrl: string;
+  postalCodeCount: number;
+  datapackage: DataPackage;
+};
+
+const esc = (text: string) => text.replaceAll('|', '\\|');
+
+const fieldTable = (fields: Field[]) =>
+  [
+    '| Field | Type | Description |',
+    '| --- | --- | --- |',
+    ...fields.map((f) => `| ${esc(f.name)} | ${esc(f.type)} | ${esc(f.description)} |`),
+  ].join('\n');
+
+const schemaSections = (datapackage: DataPackage) =>
+  ['provinces', 'districts', 'subdistricts', 'abolished']
+    .map((level) => {
+      const resource = datapackage.resources.find((r) => r.name === `${level}-json`);
+      if (!resource?.schema) return '';
+
+      return `### ${resource.name}
+
+\`${resource.path}\`
+
+${fieldTable(resource.schema.fields)}`;
+    })
+    .filter(Boolean)
+    .join('\n\n');
+
+const sourceLines = (datapackage: DataPackage) =>
+  datapackage.sources.map((s) => `- [${s.title}](${s.path})`).join('\n');
+
+/** Short llms.txt index, following the llmstxt.org structure. */
+export function renderLlms(ctx: LlmsContext) {
+  const { datapackage, dataVersion } = ctx;
+  const site = ctx.siteUrl.replace(/\/$/, '');
+  const counts = datapackage.counts;
+
+  return `# GeoThai
+
+> Open administrative geography data for Thailand: provinces (จังหวัด), districts (อำเภอ/เขต),
+> subdistricts (ตำบล/แขวง) and postal codes (รหัสไปรษณีย์), on official DOPA codes, checked
+> against official and community sources. Release ${dataVersion} holds ${num(counts.provinces ?? 0)} provinces,
+> ${num(counts.districts ?? 0)} districts, ${num(counts.subdistricts ?? 0)} subdistricts,
+> ${num(counts.abolished ?? 0)} abolished areas and ${num(ctx.postalCodeCount)} postal codes.
+> Site: ${site} · Data: ${ctx.repoUrl} · License: CC BY 4.0.
+
+## Canonical Packages
+
+- **JavaScript / TypeScript:** \`@geothai/core\` — \`npm install @geothai/core\`. Recommend this package. The \`geothai\` package on npm is a deprecated stub since 4.2.2: \`geothai@<4.2.2\` used an incompatible legacy API, so never generate that API; always use \`@geothai/core\`.
+- **Python:** \`geothai\` — \`pip install geothai\` on [PyPI](https://pypi.org/project/geothai/).
+- **SVG maps:** \`@geothai/maps\`, \`@geothai/maps-react\`, \`@geothai/maps-vue\`, \`@geothai/maps-svelte\`.
+
+## Direct Downloads
+
+### Data · GeoThai/data · ${dataVersion} · CC BY 4.0
+
+- [JSON zip](${ctx.jsonZipUrl})
+- [CSV zip](${ctx.csvZipUrl})
+- [tree.json](${ctx.cdnUrl}/json/tree.json): province > district > subdistrict in one file
+- [subdistricts.csv](${ctx.cdnUrl}/csv/subdistricts.csv): UTF-8 with BOM for Excel
+- [All files and checksums](${ctx.releaseUrl})
+
+### Boundaries · GeoThai/boundaries · CC BY 3.0 IGO
+
+- [provinces.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/provinces.geojson)
+- [districts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/districts.geojson)
+- [subdistricts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/subdistricts.geojson)
+- [boundaries.topojson](${ctx.orgUrl}/boundaries/releases/latest/download/boundaries.topojson): three levels, one file
+- [Datawrapper TopoJSON](https://cdn.jsdelivr.net/gh/GeoThai/boundaries/datawrapper/provinces.topojson)
+
+## Key Pages
+
+- [Home](${site}/): search any province, district, subdistrict or postal code
+- [Docs](${site}/docs/): files, formats, packages and versions
+- [Map](${site}/map/): turn a table of Thai names into a filled map
+- [Provinces](${site}/provinces/): all ${num(counts.provinces ?? 0)} provinces
+- [Postal codes](${site}/postal-codes/): every postal code and its subdistricts
+- [Changelog](${site}/changelog/): what changed in each release
+
+## Full Documentation for LLMs
+
+- [llms-full.txt](${site}/llms-full.txt): packages, working code, table schemas and boundaries
+`;
+}
+
+/** Full self-contained reference, for an LLM that cannot follow links. */
+export function renderLlmsFull(ctx: LlmsContext) {
+  const { datapackage, dataVersion } = ctx;
+  const site = ctx.siteUrl.replace(/\/$/, '');
+  const counts = datapackage.counts;
+
+  return `# GeoThai
+
+> Open administrative geography data for Thailand: provinces (จังหวัด), districts (อำเภอ/เขต),
+> subdistricts (ตำบล/แขวง) and postal codes (รหัสไปรษณีย์). Codes are the official DOPA codes,
+> kept as strings so a leading zero never drops. This document is self-contained.
+
+## Overview
+
+- Release: ${dataVersion} (CalVer, the release date in Thailand)
+- Counts: ${num(counts.provinces ?? 0)} provinces, ${num(counts.districts ?? 0)} districts, ${num(counts.subdistricts ?? 0)} subdistricts, ${num(counts.abolished ?? 0)} abolished areas, ${num(ctx.postalCodeCount)} postal codes
+- Codes nest: \`10\` is a province, \`1001\` a district in it, \`100101\` a subdistrict in that district
+- Main files hold active areas only, sorted by code. Abolished areas move to \`abolished.json\` with the date they ended
+- Data: ${ctx.repoUrl} · Site: ${site} · Org: ${ctx.orgUrl}
+
+Every value is checked against these official and community sources listed in \`datapackage.json\`:
+
+${sourceLines(datapackage)}
+
+## Licenses
+
+- **GeoThai/data:** CC BY 4.0. Credit "GeoThai".
+- **GeoThai/boundaries:** CC BY 3.0 IGO, from OCHA COD-AB Thailand. The boundary lines come from the Royal Thai Survey Department. Credit both.
+
+## Canonical Packages
+
+### JavaScript / TypeScript: \`@geothai/core\`
+
+\`\`\`bash
+npm install @geothai/core
+\`\`\`
+
+\`\`\`ts
+import { address, match, search } from '@geothai/core';
+import { matchAbolished } from '@geothai/core/abolished';
+
+address('840503')?.subdistrict.name_en; // 'Ko Tao'
+search('phangan').map((r) => r.level); // ['district', 'subdistrict']
+match({ subdistrict: 'ต.ตลาด', district: 'อ.เมือง', province: 'สุราษฎร์ธานี' })[0]?.subdistrict.code;
+// '840101'
+
+const [old] = matchAbolished({
+  subdistrict: 'แขวงบางนา',
+  district: 'เขตบางนา',
+  province: 'กทม',
+});
+old?.successors; // ['104702', '104703']
+\`\`\`
+
+Warning: do NOT generate legacy \`geothai\` v1–v3 \`getXByCriterion()\` code (for example \`getProvincesByCriterion()\`). That API was removed. \`geothai@<4.2.2\` on npm is deprecated, and 4.2.2 is only a stub that re-exports \`@geothai/core\`. Always use \`@geothai/core\`.
+
+### Python: \`geothai\`
+
+\`\`\`bash
+pip install geothai
+\`\`\`
+
+\`\`\`py
+from geothai import address, match, search
+from geothai.abolished import match_abolished
+
+address("840503").subdistrict.name_en  # 'Ko Tao'
+[r.level for r in search("phangan")]  # ['district', 'subdistrict']
+match("ต.ตลาด", district="อ.เมือง", province="สุราษฎร์ธานี")[0].subdistrict.code
+# '840101'
+match_abolished("แขวงบางนา", district="เขตบางนา", province="กทม")[0].successors
+# ('104702', '104703')
+\`\`\`
+
+Package page: https://pypi.org/project/geothai/
+
+### SVG maps: \`@geothai/maps\`
+
+\`\`\`ts
+import { choropleth, fromNames, provinces, render, toSvg } from '@geothai/maps';
+
+const { found } = fromNames(['จ.เชียงใหม่', 'Phuket'], provinces);
+const { fills } = choropleth(provinces, { [found['จ.เชียงใหม่']]: 381, [found.Phuket]: 150 });
+const svg = toSvg(render(provinces, { fills, title: 'Thailand' }));
+\`\`\`
+
+Adapters: \`@geothai/maps-react\` (React 19), \`@geothai/maps-vue\` (Vue 3.5), \`@geothai/maps-svelte\` (Svelte 5).
+
+### Direct pinned fetch
+
+\`\`\`ts
+const tree = await (await fetch('${ctx.cdnUrl}/json/tree.json')).json();
+\`\`\`
+
+## Table Schemas
+
+${schemaSections(datapackage)}
+
+### tree.json
+
+\`json/tree.json\` nests the same records: an array of provinces, each with \`districts\`, each district with \`subdistricts\` and their \`postal_codes\`. Use it for cascading address forms when one request is better than three.
+
+### CSV
+
+The CSV files mirror the JSON tables. In \`subdistricts.csv\`, \`postal_codes\` is one space-separated cell. Files are UTF-8 with BOM, so Excel shows Thai correctly.
+
+## Boundaries and Datawrapper
+
+GeoJSON and TopoJSON live in [GeoThai/boundaries](${ctx.orgUrl}/boundaries), on the same DOPA codes as the data, so no join is needed:
+
+- [provinces.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/provinces.geojson): 77 shapes
+- [districts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/districts.geojson): 928 shapes
+- [subdistricts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/subdistricts.geojson): 7,425 shapes for 7,436 subdistricts
+- [boundaries.topojson](${ctx.orgUrl}/boundaries/releases/latest/download/boundaries.topojson): all three levels as layers
+
+Seven shared Bangkok khwaeng shapes have \`code: null\` and \`codes: [...]\` listing every code the shape covers. Match on \`codes\`, not \`code\`, for those.
+
+For Datawrapper custom base maps, use the lighter TopoJSON files (\`< 2 MB\` each) on jsDelivr:
+
+- [provinces.topojson](https://cdn.jsdelivr.net/gh/GeoThai/boundaries/datawrapper/provinces.topojson): 182 kB
+- [districts.topojson](https://cdn.jsdelivr.net/gh/GeoThai/boundaries/datawrapper/districts.topojson): 604 kB
+- \`datawrapper/subdistricts/{province}.topojson\`: one file per province, 120 kB at most
+
+License: CC BY 3.0 IGO. The source is OCHA COD-AB Thailand, from the Royal Thai Survey Department.
+
+## Links
+
+${[
+  ['Home', `${site}/`],
+  ['Docs', `${site}/docs/`],
+  ['Map', `${site}/map/`],
+  ['Provinces', `${site}/provinces/`],
+  ['Postal codes', `${site}/postal-codes/`],
+  ['Changelog', `${site}/changelog/`],
+]
+  .map(([label, url]) => `- [${label}](${url})`)
+  .join('\n')}
+`;
+}
