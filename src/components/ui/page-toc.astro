@@ -1,0 +1,141 @@
+---
+import { Icon } from 'astro-icon/components';
+
+import { cn } from '@/utils/cn';
+
+type TocItem = {
+  id: string;
+  label: string;
+  icon: string;
+};
+
+type Props = {
+  label: string;
+  items: TocItem[];
+  class?: string;
+};
+
+const { label, items, class: className } = Astro.props;
+const linkClass =
+  'flex items-center gap-2 rounded-2xl border border-transparent px-2.5 py-2 text-slate text-sm whitespace-nowrap transition-colors hover:text-black aria-[current=location]:border-line aria-[current=location]:bg-white aria-[current=location]:font-medium aria-[current=location]:text-black';
+---
+
+<aside data-page-toc class={cn('md:col-span-1', className)}>
+  <details data-toc-mobile class="group rounded-panel border border-line bg-mist md:hidden">
+    <summary
+      class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden"
+    >
+      <span class="flex min-w-0 items-center gap-2">
+        <Icon
+          name="solar:hamburger-menu-linear"
+          class="size-4 shrink-0 text-slate"
+          aria-hidden="true"
+        />
+        <span class="shrink-0 font-medium">On this page</span>
+        <span aria-hidden="true" class="text-slate">·</span>
+        <span data-toc-current class="truncate text-slate">{items[0]?.label}</span>
+      </span>
+      <Icon
+        name="solar:alt-arrow-down-linear"
+        class="size-4 shrink-0 text-slate transition-transform group-open:rotate-180"
+        aria-hidden="true"
+      />
+    </summary>
+    <nav aria-label={label} class="border-line border-t p-2">
+      <ul class="grid gap-1">
+        {items.map((item, i) => (
+          <li>
+            <a
+              href={`#${item.id}`}
+              data-toc-link={item.id}
+              aria-current={i === 0 ? 'location' : undefined}
+              class={linkClass}
+            >
+              <Icon name={item.icon} class="size-4 shrink-0" aria-hidden="true" />
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+
+  <nav
+    aria-label={label}
+    class="rounded-panel border border-line bg-mist p-2.5 max-md:hidden md:sticky md:top-24"
+  >
+    <p class="flex items-center gap-2 px-2.5 pt-1 pb-2 font-medium text-slate text-xs">
+      <Icon name="solar:hamburger-menu-linear" class="size-4 shrink-0" aria-hidden="true" />
+      <span>On this page</span>
+    </p>
+    <ul class="grid gap-1">
+      {items.map((item, i) => (
+        <li>
+          <a
+            href={`#${item.id}`}
+            data-toc-link={item.id}
+            aria-current={i === 0 ? 'location' : undefined}
+            class={linkClass}
+          >
+            <Icon name={item.icon} class="size-4 shrink-0" aria-hidden="true" />
+            <span>{item.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</aside>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-page-toc]')) {
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const ids = [
+      ...new Set(links.map((l) => l.dataset.tocLink).filter((x): x is string => Boolean(x))),
+    ];
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    const currentLabel = root.querySelector<HTMLElement>('[data-toc-current]');
+    const mobile = root.querySelector<HTMLDetailsElement>('[data-toc-mobile]');
+
+    const setActive = (id: string) => {
+      let activeText = '';
+      for (const link of links) {
+        const match = link.dataset.tocLink === id;
+        if (match) {
+          link.setAttribute('aria-current', 'location');
+          activeText = link.textContent?.trim() ?? activeText;
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+      if (currentLabel && activeText) currentLabel.textContent = activeText;
+    };
+
+    for (const link of links) {
+      link.addEventListener('click', () => {
+        const id = link.dataset.tocLink;
+        if (id) setActive(id);
+        if (mobile?.open) mobile.open = false;
+      });
+    }
+
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const first = ids.find((id) => visible.has(id));
+        if (first) setActive(first);
+      },
+      { rootMargin: '-18% 0px -65% 0px' },
+    );
+
+    for (const section of sections) observer.observe(section);
+
+    const initialHash = location.hash.slice(1);
+    if (initialHash && ids.includes(initialHash)) setActive(initialHash);
+  }
+</script>

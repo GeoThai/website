@@ -5,6 +5,7 @@ import Breadcrumb from '@/components/place/breadcrumb.astro';
 import Button from '@/components/ui/button.astro';
 import CodeBlock from '@/components/ui/code-block.astro';
 import Container from '@/components/ui/container.astro';
+import PageToc from '@/components/ui/page-toc.astro';
 import Base from '@/layouts/base.astro';
 import {
   BOUNDARIES_URL,
@@ -30,12 +31,12 @@ const jsonZipSize = catalog.bundles.find((b) => b.name === 'geothai-json.zip')?.
 const sourceAsOf = manifest.sources[0]?.as_of;
 
 const nav = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'tabular', label: 'CSV & JSON' },
-  { id: 'preview', label: 'Column preview' },
-  { id: 'boundaries', label: 'GIS boundaries' },
-  { id: 'excel', label: 'Excel guide' },
-  { id: 'licenses', label: 'Licenses' },
+  { id: 'overview', label: 'Overview', icon: 'solar:widget-linear' },
+  { id: 'tabular', label: 'CSV & JSON', icon: 'solar:download-minimalistic-linear' },
+  { id: 'preview', label: 'Column preview', icon: 'solar:table-linear' },
+  { id: 'boundaries', label: 'GIS boundaries', icon: 'solar:map-linear' },
+  { id: 'excel', label: 'Excel guide', icon: 'solar:document-text-linear' },
+  { id: 'licenses', label: 'Licenses', icon: 'solar:shield-check-linear' },
 ];
 
 const cdnBase = `${CDN_URL}/csv/subdistricts.csv
@@ -52,24 +53,11 @@ const featureShape = `{
 ---
 
 <Base jsonLd={jsonLd} title={HUB_META.downloads.title} description={HUB_META.downloads.description}>
-  <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-20 md:py-24">
-    <aside class="md:col-span-1">
-      <nav aria-label="Downloads" class="md:sticky md:top-24">
-        <p class="text-slate text-sm">On this page</p>
-        <ul class="mt-3 grid gap-1">
-          {nav.map((n) => (
-            <li>
-              <a href={`#${n.id}`} class="block py-1 text-slate hover:text-black">
-                {n.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </aside>
+  <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-14 md:py-24 lg:gap-20">
+    <PageToc label="Downloads" items={nav} />
 
     <div class="grid gap-24 md:col-span-4">
-      <section id="overview" data-doc aria-labelledby="overview-title">
+      <section id="overview" data-doc aria-labelledby="overview-title" class="scroll-mt-28">
         <Breadcrumb trail={trail} />
         <h1 id="overview-title" class="mt-8 text-balance font-semibold text-title tracking-display">
           Downloads
@@ -142,7 +130,7 @@ const featureShape = `{
         </ul>
       </section>
 
-      <section id="tabular" data-doc aria-labelledby="tabular-title">
+      <section id="tabular" data-doc aria-labelledby="tabular-title" class="scroll-mt-28">
         <h2 id="tabular-title" class="text-balance font-semibold text-title tracking-display">
           CSV &amp; JSON
         </h2>
@@ -185,7 +173,7 @@ const featureShape = `{
         </div>
       </section>
 
-      <section id="preview" data-doc aria-labelledby="preview-title">
+      <section id="preview" data-doc aria-labelledby="preview-title" class="scroll-mt-28">
         <h2 id="preview-title" class="text-balance font-semibold text-title tracking-display">
           Column preview
         </h2>
@@ -211,7 +199,7 @@ const featureShape = `{
         </div>
       </section>
 
-      <section id="boundaries" data-doc aria-labelledby="boundaries-title">
+      <section id="boundaries" data-doc aria-labelledby="boundaries-title" class="scroll-mt-28">
         <h2 id="boundaries-title" class="text-balance font-semibold text-title tracking-display">
           GIS boundaries
         </h2>
@@ -269,7 +257,7 @@ const featureShape = `{
         </div>
       </section>
 
-      <section id="excel" data-doc aria-labelledby="excel-title">
+      <section id="excel" data-doc aria-labelledby="excel-title" class="scroll-mt-28">
         <h2 id="excel-title" class="text-balance font-semibold text-title tracking-display">
           Open in Excel
         </h2>
@@ -314,7 +302,7 @@ const featureShape = `{
         </ol>
       </section>
 
-      <section id="licenses" data-doc aria-labelledby="licenses-title">
+      <section id="licenses" data-doc aria-labelledby="licenses-title" class="scroll-mt-28">
         <h2 id="licenses-title" class="text-balance font-semibold text-title tracking-display">
           Licenses
         </h2>

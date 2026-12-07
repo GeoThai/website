@@ -3,6 +3,7 @@ import Button from '@/components/ui/button.astro';
 import CodeBlock from '@/components/ui/code-block.astro';
 import Container from '@/components/ui/container.astro';
 import InstallTabs from '@/components/ui/install-tabs.astro';
+import PageToc from '@/components/ui/page-toc.astro';
 import RecordBlock from '@/components/ui/record-block.astro';
 import Base from '@/layouts/base.astro';
 import {
@@ -182,35 +183,22 @@ const adapters = [
 ];
 
 const nav = [
-  { id: 'files', label: 'Files' },
-  { id: 'formats', label: 'Formats' },
-  { id: 'packages', label: 'Packages' },
-  { id: 'maps', label: 'Maps' },
-  { id: 'usage', label: 'Usage' },
-  { id: 'versions', label: 'Versions' },
+  { id: 'files', label: 'Files', icon: 'solar:folder-open-linear' },
+  { id: 'formats', label: 'Formats', icon: 'solar:code-linear' },
+  { id: 'packages', label: 'Packages', icon: 'solar:box-linear' },
+  { id: 'maps', label: 'Maps', icon: 'solar:map-linear' },
+  { id: 'usage', label: 'Usage', icon: 'solar:programming-linear' },
+  { id: 'versions', label: 'Versions', icon: 'solar:history-linear' },
 ];
 const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
 ---
 
 <Base jsonLd={jsonLd} title={HUB_META.docs.title} description={HUB_META.docs.description}>
-  <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-20 md:py-24">
-    <aside class="md:col-span-1">
-      <nav aria-label="Docs" class="md:sticky md:top-24">
-        <p class="text-sm text-slate">On this page</p>
-        <ul class="mt-3 grid gap-1">
-          {nav.map((n) => (
-            <li>
-              <a href={`#${n.id}`} class="block py-1 text-slate hover:text-black">
-                {n.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </aside>
+  <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-14 md:py-24 lg:gap-20">
+    <PageToc label="Docs" items={nav} />
 
     <div class="grid gap-24 md:col-span-4">
-      <section id="files" data-doc aria-labelledby="files-title">
+      <section id="files" data-doc aria-labelledby="files-title" class="scroll-mt-28">
         <h1 id="files-title" class="text-title font-semibold tracking-display text-balance">
           Docs
         </h1>
@@ -319,7 +307,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
         </div>
       </section>
 
-      <section id="formats" data-doc aria-labelledby="formats-title">
+      <section id="formats" data-doc aria-labelledby="formats-title" class="scroll-mt-28">
         <h2 id="formats-title" class="text-title font-semibold tracking-display text-balance">
           Formats
         </h2>
@@ -363,7 +351,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
         </div>
       </section>
 
-      <section id="packages" data-doc aria-labelledby="packages-title">
+      <section id="packages" data-doc aria-labelledby="packages-title" class="scroll-mt-28">
         <h2 id="packages-title" class="text-title font-semibold tracking-display text-balance">
           Packages
         </h2>
@@ -402,7 +390,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
         </div>
       </section>
 
-      <section id="maps" data-doc aria-labelledby="maps-title">
+      <section id="maps" data-doc aria-labelledby="maps-title" class="scroll-mt-28">
         <h2 id="maps-title" class="text-title font-semibold tracking-display text-balance">Maps</h2>
         <p data-lead class="mt-5 max-w-2xl text-xl leading-normal text-pretty text-slate">
           Province, district and subdistrict maps on the same codes, as SVG. The shapes come from
@@ -441,7 +429,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
         </div>
       </section>
 
-      <section id="usage" data-doc aria-labelledby="usage-title">
+      <section id="usage" data-doc aria-labelledby="usage-title" class="scroll-mt-28">
         <h2 id="usage-title" class="text-title font-semibold tracking-display text-balance">
           Usage
         </h2>
@@ -479,7 +467,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
         </div>
       </section>
 
-      <section id="versions" data-doc aria-labelledby="versions-title">
+      <section id="versions" data-doc aria-labelledby="versions-title" class="scroll-mt-28">
         <h2 id="versions-title" class="text-title font-semibold tracking-display text-balance">
           Versions
         </h2>

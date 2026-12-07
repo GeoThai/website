@@ -12,7 +12,11 @@ const { id, label, commands } = Astro.props;
 ---
 
 <div data-tabs={id} class="grid gap-3">
-  <div role="tablist" aria-label={label} class="flex flex-wrap gap-1.5">
+  <div
+    role="tablist"
+    aria-label={label}
+    class="no-scrollbar inline-flex w-fit max-w-full justify-self-start items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-mist p-1"
+  >
     {commands.map((c, i) => (
       <button
         type="button"
@@ -22,7 +26,7 @@ const { id, label, commands } = Astro.props;
         aria-selected={i === 0 ? 'true' : 'false'}
         tabindex={i === 0 ? 0 : -1}
         data-tool={c.tool}
-        class="min-h-9 rounded-full px-4 text-slate text-sm transition-colors hover:text-black aria-selected:bg-black aria-selected:text-white"
+        class="min-h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-slate text-xs transition-colors hover:text-black aria-selected:bg-black aria-selected:text-white sm:min-h-9 sm:px-4 sm:text-sm"
       >
         {c.tool}
       </button>
@@ -54,6 +58,13 @@ const { id, label, commands } = Astro.props;
         if (panel) panel.hidden = !on;
       }
       if (focus) tab.focus();
+      const list = tab.parentElement;
+      if (list && list.scrollWidth > list.clientWidth) {
+        list.scrollTo({
+          left: tab.offsetLeft - (list.clientWidth - tab.clientWidth) / 2,
+          behavior: 'smooth',
+        });
+      }
     };
 
     const saved = tabs.find((t) => t.dataset.tool === localStorage.getItem(key));

@@ -50,6 +50,13 @@
   animation-play-state: paused;
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   :root {
     --header-height: --spacing(20);
