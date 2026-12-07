@@ -9,6 +9,7 @@ import Container from '@/components/ui/container.astro';
 import Base from '@/layouts/base.astro';
 import { loadData, parentsOf, type Subdistrict } from '@/lib/data';
 import { count } from '@/utils/format';
+import { postalDescription, postalTitle } from '@/utils/meta';
 import { breadcrumbs, graph } from '@/utils/schema';
 import { areaSlug } from '@/utils/slug';
 
@@ -62,8 +63,8 @@ const trail = [
 
 <Base
   jsonLd={graph(breadcrumbs(trail, page))}
-  title={`Postal code ${code}: ${count(rows.length, 'subdistrict')} in ${where} · GeoThai`}
-  description={`Postal code ${code} covers ${count(rows.length, 'subdistrict')} in ${where}: ${rows.map((r) => r.name_en).join(', ')}.`}
+  title={postalTitle(code, inProvinces)}
+  description={postalDescription(code, inProvinces, rows)}
 >
   <section id="place" class="pt-10 pb-18 md:py-24">
     <Container class="grid grid-cols-1 gap-14">

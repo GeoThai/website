@@ -5,6 +5,7 @@ import Container from '@/components/ui/container.astro';
 import Base from '@/layouts/base.astro';
 import { loadData } from '@/lib/data';
 import { count } from '@/utils/format';
+import { HUB_META } from '@/utils/meta';
 import { breadcrumbs, graph } from '@/utils/schema';
 
 const { byPostal, provinceBy, districtBy } = await loadData();
@@ -30,8 +31,8 @@ const trail = [{ label: 'Home', href: '/' }, { label: 'Postal codes' }];
 
 <Base
   jsonLd={graph(breadcrumbs(trail, page))}
-  title={`All ${rows.length} postal codes of Thailand · GeoThai`}
-  description="Every postal code of Thailand with the subdistricts, districts and provinces it covers."
+  title={HUB_META.postalCodes.title}
+  description={HUB_META.postalCodes.description}
 >
   <section id="postal" aria-labelledby="postal-title" class="pt-10 pb-18 md:py-24">
     <Container>

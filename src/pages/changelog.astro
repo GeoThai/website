@@ -8,6 +8,8 @@ import Base from '@/layouts/base.astro';
 import { DATA_VERSION, downloadUrl, loadChangelog, loadData, releaseUrl } from '@/lib/data';
 import { parseChangelog } from '@/utils/changelog';
 import { count } from '@/utils/format';
+import { HUB_META } from '@/utils/meta';
+import { breadcrumbs, graph } from '@/utils/schema';
 
 const releases = parseChangelog(await loadChangelog());
 const longDate = (iso: string) =>
@@ -21,11 +23,14 @@ const OPEN_UP_TO = 20;
 
 const { provinces, districts, subdistricts, byPostal } = await loadData();
 const totals = `This release holds ${count(provinces.length, 'province')}, ${count(districts.length, 'district')}, ${count(subdistricts.length, 'subdistrict')} and ${count(byPostal.size, 'postal code')}.`;
+const page = new URL(Astro.url.pathname, Astro.site);
+const trail = [{ label: 'Home', href: '/' }, { label: 'Changelog' }];
 ---
 
 <Base
-  title="Changelog · GeoThai"
-  description="Every GeoThai data release, newest first, with each area that changed."
+  jsonLd={graph(breadcrumbs(trail, page))}
+  title={HUB_META.changelog.title}
+  description={HUB_META.changelog.description}
 >
   <section id="changelog" aria-labelledby="changelog-title" class="pt-10 pb-18 md:py-24">
     <Container class="grid gap-8 md:grid-cols-5 md:gap-20">

@@ -8,6 +8,7 @@ import Container from '@/components/ui/container.astro';
 import Base from '@/layouts/base.astro';
 import { loadData } from '@/lib/data';
 import { count } from '@/utils/format';
+import { HUB_META } from '@/utils/meta';
 import { breadcrumbs, graph } from '@/utils/schema';
 import { areaSlug } from '@/utils/slug';
 
@@ -25,8 +26,8 @@ const trail = [{ label: 'Home', href: '/' }, { label: 'Provinces' }];
 
 <Base
   jsonLd={graph(breadcrumbs(trail, page))}
-  title="All 77 provinces of Thailand · GeoThai"
-  description="Every province of Thailand with its code, Thai and English names, districts and subdistricts."
+  title={HUB_META.provinces.title}
+  description={HUB_META.provinces.description}
 >
   <section id="provinces" aria-labelledby="provinces-title" class="pt-10 pb-18 md:py-24">
     <Container>
