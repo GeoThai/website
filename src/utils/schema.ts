@@ -175,3 +175,27 @@ export const softwareSourceCode = (d: SoftwareSourceCodeInfo) => ({
   url: d.url,
   license: d.license,
 });
+
+type WebApiInfo = {
+  name: string;
+  alternateName?: string;
+  description: string;
+  url: string;
+  documentation: string;
+  license: string;
+  org: string;
+};
+
+export const webApi = (d: WebApiInfo) => ({
+  '@type': 'WebAPI',
+  name: d.name,
+  ...(d.alternateName && { alternateName: d.alternateName }),
+  description: d.description,
+  url: d.url,
+  documentation: d.documentation,
+  license: d.license,
+  isAccessibleForFree: true,
+  inLanguage: ['en', 'th'],
+  provider: { '@type': 'Organization', name: 'GeoThai', url: d.org },
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+});

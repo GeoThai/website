@@ -447,6 +447,23 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
             <CodeBlock code={python} lang="python" />
           </div>
           <div data-item class="grid gap-4">
+            <h3 class="text-lg font-semibold">HTTP API</h3>
+            <p class="max-w-2xl text-pretty text-slate">
+              GeoThai also serves static, CORS-enabled JSON endpoints at{' '}
+              <span class="font-mono text-black">/api/v1/*</span>{' '}
+              with no API key required — for example{' '}
+              <span class="font-mono text-black">/api/v1/provinces.json</span>{' '}
+              or{' '}
+              <span class="font-mono text-black">/api/v1/postal-codes/10200.json</span>.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <Button href="/api/" variant="quiet" size="sm">Explore HTTP API</Button>
+              <Button href="/api/v1/openapi.json" variant="quiet" size="sm">
+                OpenAPI 3.1 spec
+              </Button>
+            </div>
+          </div>
+          <div data-item class="grid gap-4">
             <h3 class="text-lg font-semibold">Spreadsheets</h3>
             <p class="max-w-2xl text-slate">
               Download the CSV files and open them in Excel, Google Sheets or Numbers. Each file

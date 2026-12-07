@@ -1,0 +1,396 @@
+---
+import ApiPlayground from '@/components/api/api-playground.astro';
+import Breadcrumb from '@/components/place/breadcrumb.astro';
+import Button from '@/components/ui/button.astro';
+import CodeBlock from '@/components/ui/code-block.astro';
+import Container from '@/components/ui/container.astro';
+import PageToc from '@/components/ui/page-toc.astro';
+import Base from '@/layouts/base.astro';
+import { apiLd, CDN_URL, DATA_VERSION, loadData, REPO_URL, releaseUrl, SITE_URL } from '@/lib/data';
+import { API_VERSION, buildPostalCodePayload } from '@/utils/api';
+import { count, num } from '@/utils/format';
+import { HUB_META } from '@/utils/meta';
+
+const { datapackage, byPostal, districtBy, provinceBy } = await loadData();
+const page = new URL(Astro.url.pathname, Astro.site);
+const jsonLd = apiLd(page);
+const baseSite = SITE_URL.replace(/\/+$/, '');
+
+const initialPostal = '10200';
+const initialPayload = buildPostalCodePayload({
+  dataVersion: datapackage.version,
+  postalCode: initialPostal,
+  subdistricts: byPostal.get(initialPostal) ?? [],
+  districtBy,
+  provinceBy,
+});
+const initialJson = JSON.stringify(initialPayload, null, 2);
+
+const trail = [{ label: 'Home', href: '/' }, { label: 'API' }];
+
+const nav = [
+  { id: 'overview', label: 'Overview', icon: 'solar:widget-linear' },
+  { id: 'playground', label: 'Playground', icon: 'solar:programming-linear' },
+  { id: 'endpoints', label: 'Endpoints', icon: 'solar:code-linear' },
+  { id: 'examples', label: 'Examples', icon: 'solar:document-text-linear' },
+  { id: 'headers', label: 'Headers & cache', icon: 'solar:shield-check-linear' },
+];
+
+const endpoints = [
+  {
+    path: '/api/v1/meta.json',
+    sample: '/api/v1/meta.json',
+    what: 'API version, data release, counts, license and endpoint directory',
+    files: '1 file',
+  },
+  {
+    path: '/api/v1/openapi.json',
+    sample: '/api/v1/openapi.json',
+    what: 'OpenAPI 3.1.0 machine-readable specification for all v1 endpoints',
+    files: '1 file',
+  },
+  {
+    path: '/api/v1/provinces.json',
+    sample: '/api/v1/provinces.json',
+    what: `All ${num(datapackage.counts.provinces ?? 77)} active provinces sorted by 2-digit DOPA code`,
+    files: '1 file',
+  },
+  {
+    path: '/api/v1/provinces/{code}.json',
+    sample: '/api/v1/provinces/84.json',
+    what: 'One province with district/subdistrict counts, postal codes and districts_url',
+    files: `${num(datapackage.counts.provinces ?? 77)} files`,
+  },
+  {
+    path: '/api/v1/provinces/{code}/districts.json',
+    sample: '/api/v1/provinces/84/districts.json',
+    what: 'All districts in one province, with parent province context',
+    files: `${num(datapackage.counts.provinces ?? 77)} files`,
+  },
+  {
+    path: '/api/v1/districts/{code}.json',
+    sample: '/api/v1/districts/8405.json',
+    what: 'One district with parent province, subdistrict count, postal codes and subdistricts_url',
+    files: `${num(datapackage.counts.districts ?? 928)} files`,
+  },
+  {
+    path: '/api/v1/districts/{code}/subdistricts.json',
+    sample: '/api/v1/districts/8405/subdistricts.json',
+    what: 'All subdistricts in one district, with parent province and district context',
+    files: `${num(datapackage.counts.districts ?? 928)} files`,
+  },
+  {
+    path: '/api/v1/postal-codes/{code}.json',
+    sample: '/api/v1/postal-codes/10200.json',
+    what: 'All subdistricts sharing a 5-digit postal code, enriched with district and province',
+    files: `${num(byPostal.size)} files`,
+  },
+  {
+    path: '/api/v1/abolished.json',
+    sample: '/api/v1/abolished.json',
+    what: `All ${num(datapackage.counts.abolished ?? 1583)} retired DOPA areas with abolished_on dates and successors`,
+    files: '1 file',
+  },
+];
+
+const curlCode = `curl -s ${baseSite}/api/v1/postal-codes/10200.json`;
+
+const jsCode = `const base = '${baseSite}/api/v1';
+
+// 1-call postal code lookup for address forms (includes district & province)
+const postal = await (await fetch(\`\${base}/postal-codes/10200.json\`)).json();
+console.log(postal.provinces[0].name_th, postal.data.length);
+
+// Cascading province -> districts -> subdistricts
+const { data: districts } = await (await fetch(\`\${base}/provinces/84/districts.json\`)).json();
+const { data: subdistricts } = await (
+  await fetch(\`\${base}/districts/\${districts[0].code}/subdistricts.json\`)
+).json();`;
+
+const pythonCode = `import json, urllib.request
+
+url = "${baseSite}/api/v1/provinces/84/districts.json"
+payload = json.load(urllib.request.urlopen(url))
+
+print(payload["province"]["name_en"], len(payload["data"]))`;
+---
+
+<Base jsonLd={jsonLd} title={HUB_META.api.title} description={HUB_META.api.description}>
+  <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-14 md:py-24 lg:gap-20">
+    <PageToc label="API" items={nav} />
+
+    <div class="grid min-w-0 gap-24 md:col-span-4">
+      <section id="overview" data-doc aria-labelledby="overview-title" class="min-w-0 scroll-mt-28">
+        <Breadcrumb trail={trail} />
+        <h1 id="overview-title" class="mt-8 text-balance font-semibold text-title tracking-display">
+          HTTP API
+        </h1>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Free, read-only static JSON API (v{API_VERSION}) for Thailand&apos;s{' '}
+          {count(datapackage.counts.provinces ?? 0, 'province')},{' '}
+          {count(datapackage.counts.districts ?? 0, 'district')},{' '}
+          {count(datapackage.counts.subdistricts ?? 0, 'subdistrict')},{' '}
+          {count(byPostal.size, 'postal code')}{' '}
+          and{' '}
+          {count(datapackage.counts.abolished ?? 0, 'abolished area')}{' '}
+          — API ข้อมูลจังหวัด อำเภอ ตำบล และรหัสไปรษณีย์ไทยบนรหัสกรมการปกครอง (DOPA) เปิด CORS ใช้ฟรีไม่ต้องใช้
+          API key
+        </p>
+        <div data-item class="mt-8 flex flex-wrap gap-3">
+          <Button href="#playground">Try in Playground</Button>
+          <Button href="/api/v1/openapi.json" variant="quiet">OpenAPI 3.1 JSON</Button>
+          <Button href="/api/v1/meta.json" variant="quiet">meta.json</Button>
+        </div>
+        <ul class="mt-10 border-line border-t">
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Base URL / ที่อยู่หลัก</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              <span class="font-mono text-black">{baseSite}/api/v1/</span>{' '}
+              — static{' '}
+              <span class="font-mono text-black">GET</span>{' '}
+              JSON, zero auth, CORS{' '}
+              <span class="font-mono text-black">*</span>
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Coverage / ครอบคลุม</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              {num(datapackage.counts.provinces ?? 77)}{' '}จังหวัด (provinces),{' '}
+              {num(datapackage.counts.districts ?? 928)}{' '}อำเภอ/เขต (districts),{' '}
+              {num(datapackage.counts.subdistricts ?? 7436)}{' '}ตำบล/แขวง (subdistricts),{' '}
+              {num(byPostal.size)}{' '}รหัสไปรษณีย์ (postal codes),{' '}
+              {num(datapackage.counts.abolished ?? 1583)}{' '}พื้นที่ยุบเลิก (abolished) — รหัส DOPA
+              แบบสตริงไม่ตัดเลขศูนย์นำหน้า
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Versioning / เวอร์ชัน</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              <span class="font-mono text-black">api_version: &quot;{API_VERSION}&quot;</span>{' '}
+              แยกจาก{' '}
+              <span class="font-mono text-black">
+                data_version: &quot;{datapackage.version}&quot;
+              </span>{' '}
+              (release{' '}
+              <a href={releaseUrl()} class="text-black underline underline-offset-4">
+                {DATA_VERSION}
+              </a>
+              )
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">OpenAPI &amp; License</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              <a
+                href="/api/v1/openapi.json"
+                class="font-mono text-black underline underline-offset-4"
+              >
+                /api/v1/openapi.json
+              </a>{' '}
+              (OpenAPI 3.1.0) ·{' '}
+              <a
+                href="https://creativecommons.org/licenses/by/4.0/"
+                class="text-black underline underline-offset-4"
+              >
+                CC BY 4.0
+              </a>{' '}
+              (Credit “GeoThai”, source{' '}
+              <a href={REPO_URL} class="text-black underline underline-offset-4">GeoThai/data</a>)
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section
+        id="playground"
+        data-doc
+        aria-labelledby="playground-title"
+        class="min-w-0 scroll-mt-28"
+      >
+        <h2 id="playground-title" class="text-balance font-semibold text-title tracking-display">
+          Playground
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Pick a preset or replace any DOPA or postal code in the URL bar to inspect the live
+          response, latency and byte size directly from the static edge.
+        </p>
+        <div data-item class="mt-10 min-w-0">
+          <ApiPlayground
+            siteUrl={baseSite}
+            initialPath={`/api/v1/postal-codes/${initialPostal}.json`}
+            initialJson={initialJson}
+          />
+        </div>
+      </section>
+
+      <section
+        id="endpoints"
+        data-doc
+        aria-labelledby="endpoints-title"
+        class="min-w-0 scroll-mt-28"
+      >
+        <h2 id="endpoints-title" class="text-balance font-semibold text-title tracking-display">
+          Endpoints
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Every resource endpoint wraps results in{' '}
+          <span class="font-mono text-black">{'{ api_version, data_version, data }'}</span>{' '}
+          with parent context (<span class="font-mono text-black">province</span>,{' '}
+          <span class="font-mono text-black">district</span>{' '}
+          or{' '}
+          <span class="font-mono text-black">provinces</span>) at the top level on child and
+          postal-code routes.
+        </p>
+        <ul class="mt-10 border-line border-t">
+          {endpoints.map((ep) => (
+            <li data-item class="border-line border-b">
+              <a
+                href={ep.sample}
+                class="grid gap-1 rounded-panel px-3 py-4 transition-colors hover:bg-mist md:grid-cols-12 md:items-baseline md:gap-6"
+              >
+                <span class="flex min-w-0 items-baseline gap-2 md:col-span-6">
+                  <span class="shrink-0 rounded-full bg-black px-2 py-0.5 font-mono font-semibold text-white text-xs">
+                    GET
+                  </span>
+                  <span class="break-all font-medium font-mono text-black text-xs lg:text-sm">
+                    {ep.path}
+                  </span>
+                </span>
+                <span class="text-pretty text-slate text-sm md:col-span-4">{ep.what}</span>
+                <span class="text-slate text-xs tabular-nums md:col-span-2 md:text-right">
+                  {ep.files}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p data-item class="mt-4 text-slate text-sm">
+          Click any endpoint above to open a live sample JSON response (using province{' '}
+          <span class="font-mono text-black">84</span>, district{' '}
+          <span class="font-mono text-black">8405</span>{' '}
+          or postal code{' '}
+          <span class="font-mono text-black">10200</span>).
+        </p>
+      </section>
+
+      <section id="examples" data-doc aria-labelledby="examples-title" class="min-w-0 scroll-mt-28">
+        <h2 id="examples-title" class="text-balance font-semibold text-title tracking-display">
+          Examples
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Plain JSON over HTTPS with no SDK or API key. Works directly from browser apps, Node, Bun,
+          Python and shell scripts.
+        </p>
+        <div class="mt-10 grid min-w-0 gap-10">
+          <div data-item class="grid min-w-0 gap-4">
+            <h3 class="font-semibold text-lg">curl</h3>
+            <CodeBlock code={curlCode} lang="sh" class="thin-scrollbar overflow-x-auto" />
+          </div>
+          <div data-item class="grid min-w-0 gap-4">
+            <h3 class="font-semibold text-lg">JavaScript / TypeScript</h3>
+            <CodeBlock code={jsCode} lang="js" class="thin-scrollbar overflow-x-auto" />
+          </div>
+          <div data-item class="grid min-w-0 gap-4">
+            <h3 class="font-semibold text-lg">Python</h3>
+            <CodeBlock code={pythonCode} lang="python" class="thin-scrollbar overflow-x-auto" />
+          </div>
+          <div data-item class="grid min-w-0 gap-4">
+            <h3 class="font-semibold text-lg">Need offline lookups or full tables?</h3>
+            <p class="max-w-2xl text-pretty text-slate">
+              For fuzzy Thai address matching, offline bundles, or bulk spreadsheet analysis, use
+              the packages (<span class="font-mono text-black">@geothai/core</span>,{' '}
+              <span class="font-mono text-black">geothai</span>) or download the complete CSV/JSON
+              releases directly.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <Button href="/docs/#packages" variant="quiet" size="sm">
+                JavaScript &amp; Python packages
+              </Button>
+              <Button href="/downloads/" variant="quiet" size="sm">
+                Bulk CSV &amp; JSON downloads
+              </Button>
+              <Button href="/match/" variant="quiet" size="sm"> Batch CSV DOPA matcher </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="headers" data-doc aria-labelledby="headers-title" class="min-w-0 scroll-mt-28">
+        <h2 id="headers-title" class="text-balance font-semibold text-title tracking-display">
+          Headers &amp; cache
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Every file under{' '}
+          <span class="font-mono text-black">/api/v1/*</span>{' '}
+          is pre-rendered at build time and served from Cloudflare&apos;s edge with open CORS and
+          standard HTTP caching.
+        </p>
+        <ul class="mt-10 border-line border-t">
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium font-mono text-sm md:col-span-4">Content-Type</span>
+            <span class="font-mono text-slate text-sm md:col-span-8">
+              application/json; charset=utf-8
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium font-mono text-sm md:col-span-4">
+              Access-Control-Allow-Origin
+            </span>
+            <span class="text-pretty text-slate md:col-span-8">
+              <span class="font-mono text-black">*</span>{' '}
+              — call directly from browser frontends without a backend proxy
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium font-mono text-sm md:col-span-4">Cache-Control</span>
+            <span class="font-mono text-slate text-sm md:col-span-8">
+              public, max-age=3600, stale-while-revalidate=86400
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-4">404 &amp; retired codes</span>
+            <span class="text-pretty text-slate md:col-span-8">
+              Unknown or inactive DOPA and postal codes return HTTP{' '}
+              <span class="font-mono text-black">404</span>. Check{' '}
+              <a
+                href="/api/v1/abolished.json"
+                class="font-mono text-black underline underline-offset-4"
+              >
+                /api/v1/abolished.json
+              </a>{' '}
+              for retired areas and their{' '}
+              <span class="font-mono text-black">successors</span>.
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-4">Pinning a release</span>
+            <span class="text-pretty text-slate md:col-span-8">
+              <span class="font-mono text-black">/api/v1/*</span>{' '}
+              always serves the latest dataset (<span class="font-mono text-black"
+                >{datapackage.version}</span
+              >). If you need an immutable snapshot pinned to one release, fetch{' '}
+              <a
+                href={`${CDN_URL}/json/tree.json`}
+                class="font-mono text-black underline underline-offset-4"
+              >
+                tree.json on jsDelivr
+              </a>{' '}
+              or pin{' '}
+              <span class="font-mono text-black">@geothai/core</span>.
+            </span>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </Container>
+</Base>
+
+<script>
+  import { revealSection } from '@/lib/motion';
+
+  for (const section of document.querySelectorAll<HTMLElement>('[data-doc]')) {
+    const title = section.querySelector<HTMLElement>('h1, h2');
+    const items = [...section.querySelectorAll('[data-item]')];
+    if (title) revealSection(section, title, section.querySelector('[data-lead]'), items);
+  }
+</script>

@@ -39,6 +39,11 @@ export const HUB_META = {
     description:
       'ดาวน์โหลดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย ไฟล์ CSV (UTF-8 BOM เปิดใน Excel), JSON, tree.json และขอบเขต GeoJSON/TopoJSON รหัส DOPA ฟรี',
   },
+  api: {
+    title: 'API: ข้อมูลจังหวัด ตำบล รหัสไปรษณีย์ JSON API ฟรี · GeoThai',
+    description:
+      'Static JSON API v1 ข้อมูล 77 จังหวัด 928 อำเภอ 7,436 ตำบล และรหัสไปรษณีย์ไทย รหัส DOPA พร้อม OpenAPI 3.1 และ CORS ใช้ฟรีไม่ต้องใช้ API key',
+  },
 };
 
 const DESCRIPTION_LIMIT = 155;

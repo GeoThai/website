@@ -1,5 +1,4 @@
 import {
-  type AbolishedArea,
   type BoundariesManifest,
   buildDownloadsCatalog,
   buildPreviewTables,
@@ -7,7 +6,15 @@ import {
 } from '@/utils/downloads';
 import { breadcrumbs, dataCatalog, dataset, graph } from '@/utils/schema';
 
-import { BOUNDARIES_URL, CDN_URL, DATA_VERSION, loadData, ORG_URL, REPO_URL } from './data';
+import {
+  BOUNDARIES_URL,
+  CDN_URL,
+  DATA_VERSION,
+  loadAbolished,
+  loadData,
+  ORG_URL,
+  REPO_URL,
+} from './data';
 
 const RAW_DATA = `https://raw.githubusercontent.com/GeoThai/data/${DATA_VERSION}`;
 const RAW_BOUNDARIES = 'https://raw.githubusercontent.com/GeoThai/boundaries';
@@ -63,7 +70,7 @@ async function headSize(url: string): Promise<number | undefined> {
 async function load() {
   const [data, abolished, manifest] = await Promise.all([
     loadData(),
-    getJson<AbolishedArea[]>(`${RAW_DATA}/json/abolished.json`),
+    loadAbolished(),
     getJson<BoundariesManifest>(`${RAW_BOUNDARIES}/main/manifest.json`),
   ]);
 

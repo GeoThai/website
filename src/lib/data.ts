@@ -1,9 +1,11 @@
+import type { AbolishedArea } from '@/utils/downloads';
 import {
   breadcrumbs,
   dataset,
   graph,
   softwareSourceCode,
   techArticle,
+  webApi,
   webApplication,
 } from '@/utils/schema';
 
@@ -85,6 +87,10 @@ export type Data = Awaited<ReturnType<typeof load>>;
 let cache: ReturnType<typeof load> | undefined;
 
 export const loadData = () => (cache ??= load());
+
+let abolishedCache: Promise<AbolishedArea[]> | undefined;
+
+export const loadAbolished = () => (abolishedCache ??= get<AbolishedArea[]>('json/abolished.json'));
 
 /** The province and district a subdistrict sits in. Throws if the data has a gap. */
 export function parentsOf(s: Subdistrict, { provinceBy, districtBy }: Data) {
@@ -264,4 +270,19 @@ export const matchLd = (page: URL) =>
       url: page.href,
     }),
     breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Match' }], page),
+  );
+
+export const apiLd = (page: URL) =>
+  graph(
+    webApi({
+      name: 'GeoThai Static HTTP API (v1)',
+      alternateName: 'API ข้อมูลจังหวัด อำเภอ ตำบล และรหัสไปรษณีย์ประเทศไทย (GeoThai)',
+      description:
+        'Free, read-only static JSON HTTP API for Thailand provinces, districts, subdistricts, postal codes and abolished areas on official DOPA codes, with OpenAPI 3.1 spec and CORS enabled.',
+      url: new URL('/api/v1/meta.json', page).href,
+      documentation: page.href,
+      license: CC_BY_4_LICENSE,
+      org: ORG_URL,
+    }),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'API' }], page),
   );

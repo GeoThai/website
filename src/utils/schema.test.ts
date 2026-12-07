@@ -8,6 +8,7 @@ import {
   graph,
   softwareSourceCode,
   techArticle,
+  webApi,
   webApplication,
 } from './schema';
 
@@ -270,4 +271,36 @@ test('softwareSourceCode returns a SoftwareSourceCode entry', () => {
       'https://creativecommons.org/licenses/by/4.0/',
     ],
   });
+});
+
+test('webApi returns a free bilingual WebAPI with optional alternateName', () => {
+  const base = {
+    name: 'GeoThai Static HTTP API (v1)',
+    description: 'Static JSON API for Thailand administrative divisions.',
+    url: 'https://geothai.fasu.dev/api/v1/meta.json',
+    documentation: 'https://geothai.fasu.dev/api/',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    org: 'https://github.com/GeoThai',
+  };
+
+  const minimal = webApi(base);
+  expect(minimal).toEqual({
+    '@type': 'WebAPI',
+    name: 'GeoThai Static HTTP API (v1)',
+    description: 'Static JSON API for Thailand administrative divisions.',
+    url: 'https://geothai.fasu.dev/api/v1/meta.json',
+    documentation: 'https://geothai.fasu.dev/api/',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    isAccessibleForFree: true,
+    inLanguage: ['en', 'th'],
+    provider: { '@type': 'Organization', name: 'GeoThai', url: 'https://github.com/GeoThai' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  });
+  expect(minimal).not.toHaveProperty('alternateName');
+
+  const enriched = webApi({
+    ...base,
+    alternateName: 'API ข้อมูลจังหวัด อำเภอ ตำบล และรหัสไปรษณีย์ประเทศไทย (GeoThai)',
+  });
+  expect(enriched.alternateName).toBe('API ข้อมูลจังหวัด อำเภอ ตำบล และรหัสไปรษณีย์ประเทศไทย (GeoThai)');
 });

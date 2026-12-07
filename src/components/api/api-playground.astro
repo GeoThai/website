@@ -1,0 +1,386 @@
+---
+import { Icon } from 'astro-icon/components';
+
+import { cn } from '@/utils/cn';
+import { bytes } from '@/utils/format';
+
+type Props = {
+  siteUrl?: string;
+  initialPath?: string;
+  initialJson?: string;
+  class?: string;
+};
+
+const PRESETS = [
+  { label: 'meta', path: '/api/v1/meta.json' },
+  { label: 'provinces', path: '/api/v1/provinces.json' },
+  { label: '84/districts', path: '/api/v1/provinces/84/districts.json' },
+  { label: '8405/subdistricts', path: '/api/v1/districts/8405/subdistricts.json' },
+  { label: 'postal/10200', path: '/api/v1/postal-codes/10200.json' },
+  { label: 'abolished', path: '/api/v1/abolished.json' },
+  { label: 'openapi', path: '/api/v1/openapi.json' },
+] as const;
+
+const {
+  siteUrl = 'https://geothai.fasu.dev',
+  initialPath = '/api/v1/postal-codes/10200.json',
+  initialJson = '',
+  class: className,
+} = Astro.props;
+
+const baseSite = siteUrl.replace(/\/+$/, '');
+const activePresetIdx = PRESETS.findIndex((preset) => preset.path === initialPath);
+const initialSize = initialJson ? bytes(new TextEncoder().encode(initialJson).byteLength) : '—';
+const actionButtonClass =
+  'inline-flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-white/85 text-xs transition-colors hover:border-white/40 hover:text-white';
+---
+
+<div
+  data-api-playground
+  data-site-url={baseSite}
+  data-initial-path={initialPath}
+  class={cn('grid min-w-0 gap-4', className)}
+>
+  <div
+    role="tablist"
+    aria-label="API endpoint presets"
+    class="no-scrollbar inline-flex w-fit max-w-full items-center gap-0.5 justify-self-start overflow-x-auto rounded-full border border-line bg-mist p-1"
+  >
+    {PRESETS.map((preset, i) => {
+      const selected = i === activePresetIdx;
+      const focusable = selected || (activePresetIdx === -1 && i === 0);
+      return (
+        <button
+          type="button"
+          role="tab"
+          data-pg-preset={preset.path}
+          aria-selected={selected ? 'true' : 'false'}
+          tabindex={focusable ? 0 : -1}
+          class="min-h-8 shrink-0 whitespace-nowrap rounded-full px-3 font-mono text-slate text-xs transition-colors hover:text-black aria-selected:bg-black aria-selected:text-white sm:min-h-9 sm:px-4 sm:text-sm"
+        >
+          {preset.label}
+        </button>
+      );
+    })}
+  </div>
+
+  <div class="grid min-w-0 gap-4 rounded-panel border border-line bg-white p-4 sm:p-5">
+    <form data-pg-form class="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center">
+      <div
+        class="flex min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-mist px-3.5 py-2 focus-within:border-black"
+      >
+        <span
+          class="shrink-0 rounded-full bg-black px-2.5 py-0.5 font-mono font-semibold text-white text-xs"
+        >
+          GET
+        </span>
+        <label for="api-playground-url" class="sr-only">API endpoint URL</label>
+        <input
+          id="api-playground-url"
+          data-pg-input
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          value={`${baseSite}${initialPath}`}
+          class="min-w-0 flex-1 bg-transparent font-mono text-black text-xs outline-none sm:text-sm"
+        >
+      </div>
+
+      <button
+        type="submit"
+        data-pg-send
+        class="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-black bg-black px-5 font-medium text-sm text-white transition hover:bg-black/85 active:scale-97 disabled:opacity-60"
+      >
+        Send
+      </button>
+    </form>
+
+    <div class="min-w-0 overflow-hidden rounded-panel bg-black text-white">
+      <div
+        class="flex flex-wrap items-center justify-between gap-2 border-white/15 border-b px-4 py-3 font-mono text-white/70 text-xs sm:px-5"
+      >
+        <div
+          data-pg-meta
+          aria-live="polite"
+          class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+        >
+          <span data-pg-status class="font-semibold text-white">200 OK</span>
+          <span aria-hidden="true">·</span>
+          <span data-pg-timing>preloaded</span>
+          <span aria-hidden="true">·</span>
+          <span data-pg-size>{initialSize}</span>
+          <span aria-hidden="true">·</span>
+          <span data-pg-type class="truncate">application/json; charset=utf-8</span>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+          <button type="button" data-pg-copy-url class={actionButtonClass}>
+            <Icon name="solar:copy-linear" class="size-3.5 shrink-0" aria-hidden="true" />
+            <span data-pg-copy-label>Copy URL</span>
+          </button>
+          <button type="button" data-pg-copy-json class={actionButtonClass}>
+            <Icon name="solar:copy-linear" class="size-3.5 shrink-0" aria-hidden="true" />
+            <span data-pg-copy-label>Copy JSON</span>
+          </button>
+          <a
+            data-pg-open
+            href={initialPath}
+            target="_blank"
+            rel="noopener noreferrer"
+            class={actionButtonClass}
+          >
+            <span>Open</span>
+            <Icon name="solar:arrow-right-up-linear" class="size-3.5 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <pre
+        class="thin-scrollbar max-h-112 overflow-auto p-4 font-mono text-white/90 text-xs leading-relaxed sm:p-5 sm:text-sm"
+      ><code data-pg-output>{initialJson}</code></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { bytes } from '@/utils/format';
+
+  const encoder = new TextEncoder();
+
+  const normalizeApiPath = (raw: string, baseSiteOrigin: string): string | null => {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+
+    let parsed: URL;
+    if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('//')) {
+      try {
+        parsed = new URL(trimmed, location.origin);
+      } catch {
+        return null;
+      }
+      if (parsed.origin !== location.origin && parsed.origin !== baseSiteOrigin) {
+        return null;
+      }
+    } else if (trimmed.startsWith('/')) {
+      try {
+        parsed = new URL(trimmed, location.origin);
+      } catch {
+        return null;
+      }
+    } else if (trimmed.startsWith('api/')) {
+      try {
+        parsed = new URL(`/${trimmed}`, location.origin);
+      } catch {
+        return null;
+      }
+    } else {
+      return null;
+    }
+
+    if (!parsed.pathname.startsWith('/api/')) return null;
+    return `${parsed.pathname}${parsed.search}`;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-api-playground]')) {
+    const baseSite = (root.dataset.siteUrl ?? 'https://geothai.fasu.dev').replace(/\/+$/, '');
+    let baseSiteOrigin = location.origin;
+    try {
+      baseSiteOrigin = new URL(baseSite).origin;
+    } catch {
+      baseSiteOrigin = location.origin;
+    }
+
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-pg-preset]')];
+    const form = root.querySelector<HTMLFormElement>('[data-pg-form]');
+    const input = root.querySelector<HTMLInputElement>('[data-pg-input]');
+    const sendBtn = root.querySelector<HTMLButtonElement>('[data-pg-send]');
+    const statusEl = root.querySelector<HTMLElement>('[data-pg-status]');
+    const timingEl = root.querySelector<HTMLElement>('[data-pg-timing]');
+    const sizeEl = root.querySelector<HTMLElement>('[data-pg-size]');
+    const typeEl = root.querySelector<HTMLElement>('[data-pg-type]');
+    const outputEl = root.querySelector<HTMLElement>('[data-pg-output]');
+    const copyUrlBtn = root.querySelector<HTMLButtonElement>('[data-pg-copy-url]');
+    const copyJsonBtn = root.querySelector<HTMLButtonElement>('[data-pg-copy-json]');
+    const openLink = root.querySelector<HTMLAnchorElement>('[data-pg-open]');
+
+    if (
+      !form ||
+      !input ||
+      !sendBtn ||
+      !statusEl ||
+      !timingEl ||
+      !sizeEl ||
+      !typeEl ||
+      !outputEl ||
+      !openLink
+    ) {
+      continue;
+    }
+
+    let currentPath = root.dataset.initialPath ?? '/api/v1/postal-codes/10200.json';
+    let controller: AbortController | null = null;
+
+    const syncTabs = (path: string | null, shouldScroll = false) => {
+      const matched = path ? tabs.find((tab) => tab.dataset.pgPreset === path) : undefined;
+      for (const [i, tab] of tabs.entries()) {
+        const active = tab === matched;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active || (!matched && i === 0) ? 0 : -1;
+      }
+      if (matched && shouldScroll) {
+        const list = matched.parentElement;
+        if (list && list.scrollWidth > list.clientWidth) {
+          list.scrollTo({
+            left: matched.offsetLeft - (list.clientWidth - matched.clientWidth) / 2,
+            behavior: 'smooth',
+          });
+        }
+      }
+    };
+
+    const runRequest = async (rawValue: string, scrollTab = false) => {
+      const normalized = normalizeApiPath(rawValue, baseSiteOrigin);
+      syncTabs(normalized, scrollTab);
+
+      if (!normalized) {
+        controller?.abort();
+        controller = null;
+        sendBtn.disabled = false;
+        statusEl.textContent = 'Invalid path';
+        timingEl.textContent = '—';
+        sizeEl.textContent = '—';
+        typeEl.textContent = '—';
+        outputEl.textContent = 'Enter a GeoThai /api/v1/... path, e.g. /api/v1/provinces/10.json';
+        return;
+      }
+
+      currentPath = normalized;
+      input.value = `${baseSite}${normalized}`;
+      openLink.href = normalized;
+
+      controller?.abort();
+      const nextController = new AbortController();
+      controller = nextController;
+
+      sendBtn.disabled = true;
+      statusEl.textContent = 'Loading…';
+      timingEl.textContent = '—';
+      sizeEl.textContent = '—';
+
+      const startedAt = performance.now();
+
+      try {
+        const res = await fetch(normalized, {
+          signal: nextController.signal,
+          headers: { Accept: 'application/json' },
+        });
+        const rawText = await res.text();
+        if (nextController.signal.aborted) return;
+
+        const elapsedMs = performance.now() - startedAt;
+        const byteSize = encoder.encode(rawText).byteLength;
+        const contentType = res.headers.get('content-type') || '—';
+
+        timingEl.textContent = `${Math.round(elapsedMs)} ms`;
+        sizeEl.textContent = bytes(byteSize);
+        typeEl.textContent = contentType;
+
+        if (res.ok) {
+          statusEl.textContent = `${res.status} ${res.statusText || 'OK'}`;
+          try {
+            const parsed: unknown = JSON.parse(rawText);
+            outputEl.textContent = JSON.stringify(parsed, null, 2);
+          } catch {
+            outputEl.textContent = rawText;
+          }
+        } else {
+          statusEl.textContent = `${res.status} ${res.statusText || 'Error'}`;
+          outputEl.textContent = `HTTP ${res.status} — endpoint not found. Check the DOPA code (2 digits for province, 4 for district, 5 for postal code) and .json suffix.`;
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        statusEl.textContent = 'Network error';
+        timingEl.textContent = '—';
+        sizeEl.textContent = '—';
+        typeEl.textContent = '—';
+        outputEl.textContent = 'Request failed. Check your connection and try again.';
+      } finally {
+        if (controller === nextController) {
+          controller = null;
+          sendBtn.disabled = false;
+        }
+      }
+    };
+
+    const activatePreset = (tab: HTMLButtonElement, focus = false) => {
+      const path = tab.dataset.pgPreset;
+      if (!path) return;
+      if (focus) tab.focus();
+      input.value = `${baseSite}${path}`;
+      void runRequest(path, true);
+    };
+
+    for (const [i, tab] of tabs.entries()) {
+      tab.addEventListener('click', () => {
+        activatePreset(tab);
+      });
+      tab.addEventListener('keydown', (e) => {
+        const target = {
+          ArrowRight: i + 1,
+          ArrowLeft: i - 1,
+          Home: 0,
+          End: tabs.length - 1,
+        }[e.key];
+        if (target === undefined) return;
+        const next = tabs[(target + tabs.length) % tabs.length];
+        if (!next) return;
+        e.preventDefault();
+        activatePreset(next, true);
+      });
+    }
+
+    input.addEventListener('input', () => {
+      const normalized = normalizeApiPath(input.value, baseSiteOrigin);
+      syncTabs(normalized, false);
+      if (normalized) {
+        currentPath = normalized;
+        openLink.href = normalized;
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void runRequest(input.value, true);
+    });
+
+    const bindCopy = (btn: HTMLButtonElement | null, getText: () => string) => {
+      if (!btn) return;
+      const label = btn.querySelector<HTMLElement>('[data-pg-copy-label]');
+      const defaultText = label?.textContent ?? btn.textContent ?? '';
+      let timer: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        const text = getText();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          return;
+        }
+        if (label) label.textContent = 'Copied';
+        if (timer !== undefined) window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          if (label) label.textContent = defaultText;
+          timer = undefined;
+        }, 1500);
+      });
+    };
+
+    bindCopy(copyUrlBtn, () => {
+      const normalized = normalizeApiPath(input.value, baseSiteOrigin);
+      return `${baseSite}${normalized ?? currentPath}`;
+    });
+
+    bindCopy(copyJsonBtn, () => outputEl.textContent ?? '');
+  }
+</script>

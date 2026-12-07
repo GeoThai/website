@@ -81,11 +81,25 @@ export function renderLlms(ctx: LlmsContext) {
 - [boundaries.topojson](${ctx.orgUrl}/boundaries/releases/latest/download/boundaries.topojson): three levels, one file
 - [Datawrapper TopoJSON](https://cdn.jsdelivr.net/gh/GeoThai/boundaries/datawrapper/provinces.topojson)
 
+## Static HTTP API (v1)
+
+Read-only static JSON endpoints. No API key or authentication, CORS \`*\`, CC BY 4.0:
+
+- [API docs & playground](${site}/api/)
+- [meta.json](${site}/api/v1/meta.json)
+- [openapi.json](${site}/api/v1/openapi.json): OpenAPI 3.1.0
+- [provinces.json](${site}/api/v1/provinces.json): all ${num(counts.provinces ?? 0)} provinces
+- \`${site}/api/v1/provinces/{code}.json\` and \`/provinces/{code}/districts.json\`
+- \`${site}/api/v1/districts/{code}.json\` and \`/districts/{code}/subdistricts.json\`
+- \`${site}/api/v1/postal-codes/{code}.json\`: enriched with parent district and province
+- [abolished.json](${site}/api/v1/abolished.json): ${num(counts.abolished ?? 0)} retired DOPA codes
+
 ## Key Pages
 
 - [Home](${site}/): search any province, district, subdistrict or postal code
 - [Downloads](${site}/downloads/): CSV (UTF-8 BOM for Excel), JSON, GeoJSON, TopoJSON and Datawrapper files with column previews and licenses
 - [Docs](${site}/docs/): files, formats, packages and versions
+- [HTTP API](${site}/api/): static JSON v1 endpoints, OpenAPI 3.1 spec and browser playground
 - [Map](${site}/map/): turn a table of Thai names into a filled map
 - [Match](${site}/match/): upload or paste a CSV of Thai address names to attach 6-digit DOPA codes and resolve abolished areas in the browser
 - [Provinces](${site}/provinces/): all ${num(counts.provinces ?? 0)} provinces
@@ -192,6 +206,26 @@ Adapters: \`@geothai/maps-react\` (React 19), \`@geothai/maps-vue\` (Vue 3.5), \
 const tree = await (await fetch('${ctx.cdnUrl}/json/tree.json')).json();
 \`\`\`
 
+## Static HTTP API (v1)
+
+Static, read-only JSON endpoints served from ${site} with zero authentication, \`Access-Control-Allow-Origin: *\`, and \`Cache-Control: public, max-age=3600, stale-while-revalidate=86400\`. Every data endpoint returns the envelope \`{ api_version: "1", data_version, data }\`.
+
+- \`GET ${site}/api/v1/meta.json\`: API version, data version, counts and license metadata
+- \`GET ${site}/api/v1/provinces.json\`: all ${num(counts.provinces ?? 0)} provinces
+- \`GET ${site}/api/v1/provinces/{code}.json\`: single province by 2-digit DOPA code
+- \`GET ${site}/api/v1/provinces/{code}/districts.json\`: districts in a province
+- \`GET ${site}/api/v1/districts/{code}.json\`: single district by 4-digit DOPA code
+- \`GET ${site}/api/v1/districts/{code}/subdistricts.json\`: subdistricts in a district
+- \`GET ${site}/api/v1/postal-codes/{code}.json\`: subdistricts for a 5-digit postal code, enriched with parent district and province
+- \`GET ${site}/api/v1/abolished.json\`: all ${num(counts.abolished ?? 0)} retired DOPA codes and successors
+- \`GET ${site}/api/v1/openapi.json\`: OpenAPI 3.1.0 specification
+
+\`\`\`ts
+const res = await fetch('${site}/api/v1/postal-codes/10200.json');
+const { data } = await res.json();
+console.log(data.subdistricts.length);
+\`\`\`
+
 ## Table Schemas
 
 ${schemaSections(datapackage)}
@@ -229,6 +263,7 @@ ${[
   ['Home', `${site}/`],
   ['Downloads', `${site}/downloads/`],
   ['Docs', `${site}/docs/`],
+  ['HTTP API', `${site}/api/`],
   ['Map', `${site}/map/`],
   ['Match', `${site}/match/`],
   ['Provinces', `${site}/provinces/`],
