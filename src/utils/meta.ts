@@ -35,9 +35,9 @@ export const HUB_META = {
       'อัปโหลดหรือวาง CSV รายชื่อตำบล อำเภอ จังหวัด เพื่อเติมรหัสกรมการปกครอง (DOPA) 6 หลัก ตรวจพื้นที่ยุบเลิก และส่งออก CSV สำหรับ Excel ในเบราว์เซอร์',
   },
   downloads: {
-    title: 'Downloads: ข้อมูลจังหวัด ตำบล CSV, JSON, GeoJSON · GeoThai',
+    title: 'Downloads: ข้อมูลจังหวัด ตำบล CSV, Excel, SQLite, GIS · GeoThai',
     description:
-      'ดาวน์โหลดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย ไฟล์ CSV (UTF-8 BOM เปิดใน Excel), JSON, tree.json และขอบเขต GeoJSON/TopoJSON รหัส DOPA ฟรี',
+      'ดาวน์โหลดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย CSV (UTF-8 BOM), Excel (XLSX), SQLite และขอบเขตแผนที่ GeoJSON, TopoJSON, Shapefile รหัส DOPA ครบถ้วน',
   },
   api: {
     title: 'API: ข้อมูลจังหวัด ตำบล รหัสไปรษณีย์ JSON API ฟรี · GeoThai',

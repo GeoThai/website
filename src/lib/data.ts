@@ -27,8 +27,13 @@ export const BOUNDARIES_URL = `${ORG_URL}/boundaries`;
 /** jsDelivr serves every file of the pinned release. */
 export const CDN_URL = `https://cdn.jsdelivr.net/gh/GeoThai/data@${DATA_VERSION}`;
 export const releaseUrl = (version: string = DATA_VERSION) => `${REPO_URL}/releases/tag/${version}`;
-export const downloadUrl = (kind: 'json' | 'csv', version: string = DATA_VERSION) =>
-  `${REPO_URL}/releases/download/${version}/geothai-${kind}.zip`;
+export const downloadUrl = (
+  kind: 'json' | 'csv' | 'xlsx' | 'sqlite',
+  version: string = DATA_VERSION,
+) =>
+  kind === 'json' || kind === 'csv'
+    ? `${REPO_URL}/releases/download/${version}/geothai-${kind}.zip`
+    : `${REPO_URL}/releases/download/${version}/geothai.${kind}`;
 export const boundariesDownloadUrl = (file: string) =>
   `${BOUNDARIES_URL}/releases/latest/download/${file}`;
 
@@ -136,8 +141,12 @@ const DATASET_KEYWORDS = [
   'กรมการปกครอง',
   'CSV',
   'JSON',
+  'Excel',
+  'XLSX',
+  'SQLite',
   'GeoJSON',
   'TopoJSON',
+  'Shapefile',
 ];
 
 const MIT_LICENSE = 'https://opensource.org/licenses/MIT';
@@ -164,6 +173,7 @@ export async function datasetLd() {
       'Thailand',
       'GeoJSON',
       'TopoJSON',
+      'Shapefile',
       'boundaries',
       'provinces',
       'districts',
@@ -178,6 +188,7 @@ export async function datasetLd() {
       { format: 'application/geo+json', url: boundariesDownloadUrl('districts.geojson') },
       { format: 'application/geo+json', url: boundariesDownloadUrl('subdistricts.geojson') },
       { format: 'application/topo+json', url: boundariesDownloadUrl('boundaries.topojson') },
+      { format: 'application/zip', url: boundariesDownloadUrl('boundaries-shapefile.zip') },
     ],
     sources: ['https://data.humdata.org/dataset/cod-ab-tha'],
   });
@@ -196,6 +207,11 @@ export async function datasetLd() {
     downloads: [
       { format: 'application/zip', url: downloadUrl('json') },
       { format: 'application/zip', url: downloadUrl('csv') },
+      {
+        format: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        url: downloadUrl('xlsx'),
+      },
+      { format: 'application/vnd.sqlite3', url: downloadUrl('sqlite') },
       { format: 'text/csv', url: `${CDN_URL}/csv/subdistricts.csv` },
       { format: 'application/json', url: `${CDN_URL}/json/tree.json` },
     ],

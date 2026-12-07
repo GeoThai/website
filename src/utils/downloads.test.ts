@@ -97,8 +97,11 @@ const release = `${repoUrl}/releases/download/${dataVersion}`;
 
 const sizes: Record<string, number | undefined> = {
   [`${release}/geothai-csv.zip`]: 186447,
+  [`${release}/geothai.xlsx`]: 543210,
+  [`${release}/geothai.sqlite`]: 1234567,
   [`${cdnUrl}/csv/provinces.csv`]: 2912,
   [`${cdnUrl}/json/tree.json`]: 2296680,
+  [`${boundariesUrl}/releases/download/v1.2.3/boundaries-shapefile.zip`]: 9876543,
 };
 
 const catalog = buildDownloadsCatalog({
@@ -117,7 +120,7 @@ const file = (files: DownloadFile[], name: string) => {
   return found;
 };
 
-test('bundles link pinned releases and mark coming-soon formats', () => {
+test('bundles link pinned releases and formats', () => {
   expect(catalog.bundles.map((f) => f.name)).toEqual([
     'geothai-csv.zip',
     'geothai-json.zip',
@@ -135,10 +138,21 @@ test('bundles link pinned releases and mark coming-soon formats', () => {
   expect(file(catalog.bundles, 'geothai-json.zip').href).toBe(`${release}/geothai-json.zip`);
   expect(file(catalog.bundles, 'geothai-json.zip').size).toBeUndefined();
 
-  for (const name of ['geothai.xlsx', 'geothai.sqlite']) {
-    expect(file(catalog.bundles, name).comingSoon).toBe(true);
-    expect(file(catalog.bundles, name).href).toBeUndefined();
-  }
+  expect(file(catalog.bundles, 'geothai.xlsx')).toEqual({
+    name: 'geothai.xlsx',
+    what: 'Excel workbook with 6 sheets (flat-joined addresses first, plus provinces, districts, subdistricts, abolished and README) and text-formatted DOPA codes',
+    href: `${release}/geothai.xlsx`,
+    format: 'XLSX',
+    size: '530 kB',
+  });
+
+  expect(file(catalog.bundles, 'geothai.sqlite')).toEqual({
+    name: 'geothai.sqlite',
+    what: 'Single SQLite database with indexed tables, postal code lookup and flat-joined addresses view',
+    href: `${release}/geothai.sqlite`,
+    format: 'SQLite',
+    size: '1.2 MB',
+  });
 });
 
 test('csv files are pinned to the CDN with row counts and optional sizes', () => {
@@ -190,8 +204,14 @@ test('boundary files pin the manifest version and count shapes', () => {
   expect(file(catalog.boundaryFiles, 'boundaries.topojson').count).toBe('All 3 levels');
   expect(file(catalog.boundaryFiles, 'boundaries.topojson').format).toBe('TopoJSON');
 
-  expect(file(catalog.boundaryFiles, 'boundaries-shapefile.zip').comingSoon).toBe(true);
-  expect(file(catalog.boundaryFiles, 'boundaries-shapefile.zip').href).toBeUndefined();
+  expect(file(catalog.boundaryFiles, 'boundaries-shapefile.zip')).toEqual({
+    name: 'boundaries-shapefile.zip',
+    what: 'ESRI Shapefile (.shp, .dbf, .shx, .prj, UTF-8 .cpg) for QGIS and ArcGIS',
+    href: `${boundary}/boundaries-shapefile.zip`,
+    format: 'Shapefile',
+    count: 'All 3 levels',
+    size: '9.4 MB',
+  });
 });
 
 test('datawrapper files are pinned on jsDelivr or the per-province tree', () => {

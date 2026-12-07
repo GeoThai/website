@@ -15,7 +15,10 @@ test('hub titles and descriptions fit metadata limits', () => {
 test('downloads metadata covers Thai and English download terms', () => {
   const combined = `${HUB_META.downloads.title} ${HUB_META.downloads.description}`;
   expect(combined).toContain('CSV');
-  expect(combined).toContain('JSON');
+  expect(combined).toContain('Excel');
+  expect(combined).toContain('XLSX');
+  expect(combined).toContain('SQLite');
+  expect(combined).toContain('Shapefile');
   expect(combined).toContain('GeoJSON');
   expect(combined).toContain('จังหวัด');
 });

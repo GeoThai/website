@@ -32,11 +32,10 @@ export type BoundariesManifest = {
 export type DownloadFile = {
   name: string;
   what: string;
-  href?: string;
+  href: string;
   format: string;
   count?: string;
   size?: string;
-  comingSoon?: boolean;
 };
 
 export type PreviewTable = {
@@ -94,15 +93,17 @@ export function buildDownloadsCatalog(input: {
     },
     {
       name: 'geothai.xlsx',
-      what: 'Excel workbook with one flat-joined sheet (province, district, subdistrict, postal codes) and text-formatted DOPA codes',
+      what: 'Excel workbook with 6 sheets (flat-joined addresses first, plus provinces, districts, subdistricts, abolished and README) and text-formatted DOPA codes',
+      href: `${release}/geothai.xlsx`,
       format: 'XLSX',
-      comingSoon: true,
+      size: sizeOf(sizes, `${release}/geothai.xlsx`),
     },
     {
       name: 'geothai.sqlite',
-      what: 'Single SQLite database with indexed provinces, districts, subdistricts and abolished tables',
+      what: 'Single SQLite database with indexed tables, postal code lookup and flat-joined addresses view',
+      href: `${release}/geothai.sqlite`,
       format: 'SQLite',
-      comingSoon: true,
+      size: sizeOf(sizes, `${release}/geothai.sqlite`),
     },
   ];
 
@@ -227,8 +228,10 @@ export function buildDownloadsCatalog(input: {
     {
       name: 'boundaries-shapefile.zip',
       what: 'ESRI Shapefile (.shp, .dbf, .shx, .prj, UTF-8 .cpg) for QGIS and ArcGIS',
+      href: `${boundary}/boundaries-shapefile.zip`,
       format: 'Shapefile',
-      comingSoon: true,
+      count: 'All 3 levels',
+      size: sizeOf(sizes, `${boundary}/boundaries-shapefile.zip`),
     },
   ];
 

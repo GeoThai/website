@@ -10,6 +10,10 @@ const ctx: LlmsContext = {
   orgUrl: 'https://github.com/GeoThai',
   jsonZipUrl: 'https://github.com/GeoThai/data/releases/download/v2026.10.23/geothai-json.zip',
   csvZipUrl: 'https://github.com/GeoThai/data/releases/download/v2026.10.23/geothai-csv.zip',
+  xlsxUrl: 'https://github.com/GeoThai/data/releases/download/v2026.10.23/geothai.xlsx',
+  sqliteUrl: 'https://github.com/GeoThai/data/releases/download/v2026.10.23/geothai.sqlite',
+  shapefileZipUrl:
+    'https://github.com/GeoThai/boundaries/releases/latest/download/boundaries-shapefile.zip',
   releaseUrl: 'https://github.com/GeoThai/data/releases/tag/v2026.10.23',
   postalCodeCount: 976,
   datapackage: {
@@ -98,6 +102,9 @@ test('renderLlms writes a short llms.txt with counts, packages, downloads and pa
   expect(text).toContain('@geothai/maps-svelte');
   expect(text).toContain(ctx.jsonZipUrl);
   expect(text).toContain(ctx.csvZipUrl);
+  expect(text).toContain('geothai.xlsx');
+  expect(text).toContain('geothai.sqlite');
+  expect(text).toContain('boundaries-shapefile.zip');
   expect(text).toContain(`${ctx.cdnUrl}/json/tree.json`);
   expect(text).toContain(`${ctx.cdnUrl}/csv/subdistricts.csv`);
   expect(text).toContain('CC BY 4.0');
@@ -127,6 +134,11 @@ test('renderLlmsFull writes a self-contained reference with code, schemas and bo
   expect(text).toContain('v2026.10.23');
   expect(text).toContain('7,436');
   expect(text).toContain('datapackage.json');
+  expect(text).toContain('geothai.xlsx');
+  expect(text).toContain('geothai.sqlite');
+  expect(text).toContain('dist_code');
+  expect(text).toContain('prov_code');
+  expect(text).toContain('boundaries-shapefile.zip');
 
   expect(text).toContain('@geothai/core');
   expect(text).toContain("address('840503')");

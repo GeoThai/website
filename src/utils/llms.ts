@@ -10,6 +10,9 @@ export type LlmsContext = {
   orgUrl: string;
   jsonZipUrl: string;
   csvZipUrl: string;
+  xlsxUrl: string;
+  sqliteUrl: string;
+  shapefileZipUrl: string;
   releaseUrl: string;
   postalCodeCount: number;
   datapackage: DataPackage;
@@ -69,6 +72,8 @@ export function renderLlms(ctx: LlmsContext) {
 
 - [JSON zip](${ctx.jsonZipUrl})
 - [CSV zip](${ctx.csvZipUrl})
+- [Excel workbook (geothai.xlsx)](${ctx.xlsxUrl}): 6 sheets, flat-joined addresses first, text DOPA codes
+- [SQLite database (geothai.sqlite)](${ctx.sqliteUrl}): indexed tables, postal lookup, flat-joined addresses view
 - [tree.json](${ctx.cdnUrl}/json/tree.json): province > district > subdistrict in one file
 - [subdistricts.csv](${ctx.cdnUrl}/csv/subdistricts.csv): UTF-8 with BOM for Excel
 - [All files and checksums](${ctx.releaseUrl})
@@ -79,6 +84,7 @@ export function renderLlms(ctx: LlmsContext) {
 - [districts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/districts.geojson)
 - [subdistricts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/subdistricts.geojson)
 - [boundaries.topojson](${ctx.orgUrl}/boundaries/releases/latest/download/boundaries.topojson): three levels, one file
+- [Shapefile zip (boundaries-shapefile.zip)](${ctx.shapefileZipUrl}): ESRI Shapefiles (.shp, .dbf, .shx, .prj, UTF-8 .cpg) for QGIS/ArcGIS (prov_code, dist_code)
 - [Datawrapper TopoJSON](https://cdn.jsdelivr.net/gh/GeoThai/boundaries/datawrapper/provinces.topojson)
 
 ## Static HTTP API (v1)
@@ -234,20 +240,26 @@ ${schemaSections(datapackage)}
 
 \`json/tree.json\` nests the same records: an array of provinces, each with \`districts\`, each district with \`subdistricts\` and their \`postal_codes\`. Use it for cascading address forms when one request is better than three.
 
+### Excel & SQLite
+
+- **Excel (\`geothai.xlsx\`):** standalone workbook with 6 sheets (\`addresses\`, \`provinces\`, \`districts\`, \`subdistricts\`, \`abolished\`, \`README\`). Every DOPA and postal code is stored as text format (\`@\`), so leading zeros never drop in Excel.
+- **SQLite (\`geothai.sqlite\`):** single SQLite file with indexed tables (\`provinces\`, \`districts\`, \`subdistricts\`, \`subdistrict_postal_codes\`, \`abolished\`, \`abolished_successors\`), foreign keys, and the \`addresses\` flat-joined view.
+
 ### CSV
 
 The CSV files mirror the JSON tables. In \`subdistricts.csv\`, \`postal_codes\` is one space-separated cell. Files are UTF-8 with BOM, so Excel shows Thai correctly.
 
-## Boundaries and Datawrapper
+## Boundaries, Shapefile and Datawrapper
 
-GeoJSON and TopoJSON live in [GeoThai/boundaries](${ctx.orgUrl}/boundaries), on the same DOPA codes as the data, so no join is needed:
+GeoJSON, TopoJSON and Shapefile archives live in [GeoThai/boundaries](${ctx.orgUrl}/boundaries), on the same DOPA codes as the data, so no join is needed:
 
 - [provinces.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/provinces.geojson): 77 shapes
 - [districts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/districts.geojson): 928 shapes
 - [subdistricts.geojson](${ctx.orgUrl}/boundaries/releases/latest/download/subdistricts.geojson): 7,425 shapes for 7,436 subdistricts
 - [boundaries.topojson](${ctx.orgUrl}/boundaries/releases/latest/download/boundaries.topojson): all three levels as layers
+- [boundaries-shapefile.zip](${ctx.shapefileZipUrl}): all 3 administrative levels in ESRI Shapefile format (.shp, .dbf, .shx, .prj WGS 84, UTF-8 .cpg) for QGIS and ArcGIS. DBF fields: provinces (\`code\`, \`name_th\`, \`name_en\`), districts (\`code\`, \`name_th\`, \`name_en\`, \`prov_code\`), subdistricts (\`code\`, \`codes\`, \`dist_code\`, \`prov_code\`, \`name_th\`, \`name_en\`).
 
-Seven shared Bangkok khwaeng shapes have \`code: null\` and \`codes: [...]\` listing every code the shape covers. Match on \`codes\`, not \`code\`, for those.
+Seven shared Bangkok khwaeng shapes have \`code: null\` (DBF \`code: ""\`) and \`codes: [...]\` (DBF \`codes\` space-separated) listing every code the shape covers. Match on \`codes\`, not \`code\`, for those.
 
 For Datawrapper custom base maps, use the lighter TopoJSON files (\`< 2 MB\` each) on jsDelivr:
 

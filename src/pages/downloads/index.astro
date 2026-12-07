@@ -28,11 +28,12 @@ const boundariesVersion = `v${manifest.version}`;
 const boundariesReleaseUrl = `${BOUNDARIES_URL}/releases/tag/${boundariesVersion}`;
 const csvZipSize = catalog.bundles.find((b) => b.name === 'geothai-csv.zip')?.size;
 const jsonZipSize = catalog.bundles.find((b) => b.name === 'geothai-json.zip')?.size;
+const xlsxSize = catalog.bundles.find((b) => b.name === 'geothai.xlsx')?.size;
 const sourceAsOf = manifest.sources[0]?.as_of;
 
 const nav = [
   { id: 'overview', label: 'Overview', icon: 'solar:widget-linear' },
-  { id: 'tabular', label: 'CSV & JSON', icon: 'solar:download-minimalistic-linear' },
+  { id: 'tabular', label: 'Data files', icon: 'solar:download-minimalistic-linear' },
   { id: 'preview', label: 'Column preview', icon: 'solar:table-linear' },
   { id: 'boundaries', label: 'GIS boundaries', icon: 'solar:map-linear' },
   { id: 'excel', label: 'Excel guide', icon: 'solar:document-text-linear' },
@@ -69,11 +70,14 @@ const featureShape = `{
           {count(datapackage.counts.subdistricts ?? 0, 'subdistrict')}{' '}
           and{' '}
           {count(byPostal.size, 'postal code')}{' '}
-          — ข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ และขอบเขตแผนที่ประเทศไทยในรูปแบบ CSV (UTF-8 BOM เปิดใน
-          Excel), JSON, GeoJSON และ TopoJSON
+          — ข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ และขอบเขตแผนที่ประเทศไทยในรูปแบบ Excel (.xlsx), CSV (UTF-8
+          BOM), JSON, SQLite, GeoJSON, TopoJSON และ Shapefile
         </p>
         <div data-item class="mt-8 flex flex-wrap gap-3">
-          <Button href={downloadUrl('csv')}>
+          <Button href={downloadUrl('xlsx')}>
+            Download Excel .xlsx{xlsxSize ? ` (${xlsxSize})` : ''}
+          </Button>
+          <Button href={downloadUrl('csv')} variant="quiet">
             Download CSV zip{csvZipSize ? ` (${csvZipSize})` : ''}
           </Button>
           <Button href={downloadUrl('json')} variant="quiet">
@@ -96,11 +100,16 @@ const featureShape = `{
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
             <span class="font-medium md:col-span-3">Formats / รูปแบบไฟล์</span>
             <span class="text-pretty text-slate md:col-span-9">
-              CSV (UTF-8 with BOM เปิดภาษาไทยใน Excel ได้ทันที), JSON (flat tables +{' '}
+              Excel (<span class="text-black">geothai.xlsx</span>{' '}
+              6 sheets จัดฟอร์แมตรหัส DOPA เป็นข้อความ), CSV (UTF-8 with BOM เปิดภาษาไทยใน Excel ได้ทันที),
+              JSON (flat tables +{' '}
               <span class="text-black">tree.json</span>{' '}
               +{' '}
-              <span class="text-black">abolished.json</span>), GeoJSON และ TopoJSON (QGIS /
-              Datawrapper)
+              <span class="text-black">abolished.json</span>), SQLite (<span class="text-black"
+                >geothai.sqlite</span
+              >{' '}
+              พร้อม indexes และ view), GeoJSON, TopoJSON และ Shapefile (ESRI Shapefile สำหรับ QGIS /
+              ArcGIS)
             </span>
           </li>
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
@@ -132,14 +141,15 @@ const featureShape = `{
 
       <section id="tabular" data-doc aria-labelledby="tabular-title" class="scroll-mt-28">
         <h2 id="tabular-title" class="text-balance font-semibold text-title tracking-display">
-          CSV &amp; JSON
+          Excel, CSV, JSON &amp; SQLite
         </h2>
         <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
           Tabular releases from{' '}
           <a href={REPO_URL} class="text-black underline underline-offset-4">GeoThai/data</a>{' '}
           ({DATA_VERSION},{' '}
           <span class="text-black">CC BY 4.0</span>). Every active table is sorted by DOPA code;
-          abolished areas live in{' '}
+          Excel workbook holds 6 sheets with text-formatted codes; SQLite database includes prebuilt
+          indexes; abolished areas live in{' '}
           <span class="text-black">abolished.csv</span>{' '}
           /{' '}
           <span class="text-black">abolished.json</span>{' '}
@@ -218,7 +228,9 @@ const featureShape = `{
         </p>
         <div class="mt-10 grid gap-12">
           <div data-item class="grid gap-4">
-            <h3 class="font-medium text-lg">GeoJSON &amp; TopoJSON (QGIS / GeoPandas / Web)</h3>
+            <h3 class="font-medium text-lg">
+              GeoJSON, TopoJSON &amp; Shapefile (QGIS / ArcGIS / GeoPandas / Web)
+            </h3>
             <FileList items={catalog.boundaryFiles} />
           </div>
           <div data-item class="grid gap-4">
@@ -240,7 +252,7 @@ const featureShape = `{
             </div>
           </div>
           <div data-item class="grid gap-4">
-            <h3 class="font-medium text-lg">Feature properties</h3>
+            <h3 class="font-medium text-lg">Feature properties &amp; Shapefile DBF notes</h3>
             <CodeBlock code={featureShape} lang="json" />
             <p class="max-w-2xl text-pretty text-slate text-sm">
               <span class="text-black">{num(manifest.shared_shapes.length)}</span>{' '}
@@ -253,6 +265,23 @@ const featureShape = `{
               <span class="text-black">codes</span>{' '}
               when joining subdistrict data.
             </p>
+            <p class="max-w-2xl text-pretty text-slate text-sm">
+              In <span class="text-black">boundaries-shapefile.zip</span>, field names conform to
+              the 10-character DBF standard: provinces use{' '}
+              <span class="text-black">code</span>,{' '}
+              <span class="text-black">name_th</span>, <span class="text-black">name_en</span>;
+              districts use{' '}<span class="text-black">code</span>,{' '}
+              <span class="text-black">name_th</span>, <span class="text-black">name_en</span>,{' '}
+              <span class="text-black">prov_code</span>; subdistricts use{' '}
+              <span class="text-black">code</span>, <span class="text-black">codes</span>{' '}
+              (space-separated codes), <span class="text-black">dist_code</span>,{' '}
+              <span class="text-black">prov_code</span>,{' '}
+              <span class="text-black">name_th</span>,{' '}
+              <span class="text-black">name_en</span>. Each shapefile includes a{' '}
+              <span class="text-black">UTF-8 .cpg</span>{' '}
+              codepage and standard WGS 84 (
+              <span class="text-black">EPSG:4326 .prj</span>) projection for QGIS and ArcGIS.
+            </p>
           </div>
         </div>
       </section>
@@ -262,21 +291,34 @@ const featureShape = `{
           Open in Excel
         </h2>
         <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
-          วิธีเปิดไฟล์ CSV ภาษาไทยใน Excel และ Google Sheets โดยไม่ให้สระเพี้ยนหรือเลขศูนย์นำหน้าหาย
+          เปิดใช้งานข้อมูลรหัส DOPA และภาษาไทยใน Excel และ Google Sheets ได้อย่างถูกต้องโดยเลขศูนย์นำหน้าไม่หาย
         </p>
         <ol class="mt-10 border-line border-t">
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
-            <span class="font-medium md:col-span-3">1. Double-click directly</span>
+            <span class="font-medium md:col-span-3">1. Download geothai.xlsx directly</span>
             <span class="text-pretty text-slate md:col-span-9">
-              Every CSV file starts with a{' '}
-              <span class="text-black">UTF-8 BOM</span>, so Thai province, district and subdistrict
-              names open cleanly in Excel on Windows and macOS without manual encoding fixes.
+              สำหรับผู้ใช้ Excel แนะนำให้ดาวน์โหลดไฟล์{' '}
+              <a href={downloadUrl('xlsx')} class="text-black underline underline-offset-4">
+                geothai.xlsx
+              </a>{' '}
+              โดยตรง มี 6 sheets (หน้าแรกเป็น <span class="text-black">addresses</span> รวมตำบล อำเภอ
+              จังหวัด รหัสไปรษณีย์ แบบ flat-joined พร้อมใช้งาน) ทุกรหัส DOPA และรหัสไปรษณีย์ถูกกำหนดชนิดเซลล์เป็น
+              Text (@) ไว้ล่วงหน้า ไม่ถูกแปลงเป็นตัวเลขหรือตัดเลขศูนย์นำหน้า
+              และรหัสไปรษณีย์ที่มีหลายค่าคั่นช่องว่างยังอยู่ในรูปแบบเดียวกันทั้งหมด
             </span>
           </li>
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
-            <span class="font-medium md:col-span-3">2. Keep leading zeros</span>
+            <span class="font-medium md:col-span-3">2. Open CSV with UTF-8 BOM</span>
             <span class="text-pretty text-slate md:col-span-9">
-              หากนำเข้าด้วยตนเอง ให้เลือก{' '}
+              หากต้องการใช้ CSV ทุกไฟล์มี{' '}
+              <span class="text-black">UTF-8 BOM</span>{' '}
+              กำกับ สามารถดับเบิลคลิกเปิดใน Excel บน Windows และ macOS ได้ทันทีโดยสระและพยัญชนะภาษาไทยไม่เพี้ยน
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">3. Keep leading zeros in CSV</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              หากนำเข้าไฟล์ CSV ด้วยตนเองผ่านเมนู Data ใน Excel ให้เลือก{' '}
               <span class="text-black">Data → From Text/CSV → 65001: Unicode (UTF-8)</span>{' '}
               แล้วตั้งชนิดคอลัมน์{' '}
               <span class="text-black">code</span>,{' '}
@@ -289,7 +331,7 @@ const featureShape = `{
             </span>
           </li>
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
-            <span class="font-medium md:col-span-3">3. Map from a table</span>
+            <span class="font-medium md:col-span-3">4. Map from a table</span>
             <span class="text-pretty text-slate md:col-span-9">
               มีตารางชื่อจังหวัดหรืออำเภออยู่แล้วและอยากแปลงเป็นรหัส DOPA หรือทำแผนที่? วางตารางได้ที่หน้า{' '}
               <a href="/map/" class="text-black underline underline-offset-4">/map/</a>{' '}
@@ -320,7 +362,10 @@ const featureShape = `{
             </div>
             <div class="grid gap-2 text-pretty text-slate md:col-span-8">
               <p>
-                CSV, JSON,{' '}
+                CSV, JSON, Excel (<span class="text-black">geothai.xlsx</span>), SQLite (<span
+                  class="text-black"
+                  >geothai.sqlite</span
+                >),{' '}
                 <span class="text-black">tree.json</span>{' '}
                 and{' '}
                 <span class="text-black">abolished.json</span>. Free to use, share and adapt,
@@ -351,8 +396,10 @@ const featureShape = `{
             </div>
             <div class="grid gap-2 text-pretty text-slate md:col-span-8">
               <p>
-                GeoJSON, TopoJSON and Datawrapper base maps derived from OCHA COD-AB Thailand (Royal
-                Thai Survey Department{sourceAsOf ? `, as of ${sourceAsOf}` : ''}). Credit{' '}
+                GeoJSON, TopoJSON, Shapefile (<span class="text-black"
+                  >boundaries-shapefile.zip</span
+                >) and Datawrapper base maps derived from OCHA COD-AB Thailand (Royal Thai Survey
+                Department{sourceAsOf ? `, as of ${sourceAsOf}` : ''}). Credit{' '}
                 <span class="text-black">
                   &quot;GeoThai, from OCHA COD-AB and the Royal Thai Survey Department&quot;
                 </span>

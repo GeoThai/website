@@ -83,11 +83,17 @@ async function load() {
   const probes: [string, string][] = [
     [`${releaseBase}/geothai-csv.zip`, `${releaseBase}/geothai-csv.zip`],
     [`${releaseBase}/geothai-json.zip`, `${releaseBase}/geothai-json.zip`],
+    [`${releaseBase}/geothai.xlsx`, `${releaseBase}/geothai.xlsx`],
+    [`${releaseBase}/geothai.sqlite`, `${releaseBase}/geothai.sqlite`],
     ...DATA_PATHS.map((path): [string, string] => [`${CDN_URL}/${path}`, `${RAW_DATA}/${path}`]),
     ...BOUNDARY_FILES.map((file): [string, string] => [
       `${boundaryReleaseBase}/${file}`,
       `${boundaryReleaseBase}/${file}`,
     ]),
+    [
+      `${boundaryReleaseBase}/boundaries-shapefile.zip`,
+      `${boundaryReleaseBase}/boundaries-shapefile.zip`,
+    ],
     ...DATAWRAPPER_FILES.map((file): [string, string] => [
       `${datawrapperCdnBase}/${file}`,
       `${RAW_BOUNDARIES}/${boundaryTag}/datawrapper/${file}`,
@@ -138,15 +144,18 @@ export const loadDownloads = () => (cache ??= load());
 const MEDIA_TYPES: Record<string, string> = {
   'ZIP · CSV': 'application/zip',
   'ZIP · JSON': 'application/zip',
+  XLSX: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  SQLite: 'application/vnd.sqlite3',
   CSV: 'text/csv',
   JSON: 'application/json',
   GeoJSON: 'application/geo+json',
   TopoJSON: 'application/topo+json',
+  Shapefile: 'application/zip',
 };
 
 const toDistributions = (files: DownloadFile[]) =>
   files.flatMap((file) => {
-    if (!file.href || file.comingSoon || file.href.includes('/tree/')) return [];
+    if (file.href.includes('/tree/')) return [];
 
     return [
       {
@@ -181,6 +190,9 @@ export async function downloadsLd(page: URL) {
       'CSV',
       'JSON',
       'Excel',
+      'XLSX',
+      'SQLite',
+      'ฐานข้อมูล',
       'จังหวัด',
       'อำเภอ',
       'ตำบล',
@@ -207,12 +219,16 @@ export async function downloadsLd(page: URL) {
       'Thailand',
       'GeoJSON',
       'TopoJSON',
+      'Shapefile',
+      'QGIS',
+      'ArcGIS',
       'Datawrapper',
       'boundaries',
       'DOPA',
       'ขอบเขตจังหวัด',
       'ขอบเขตอำเภอ',
       'ขอบเขตตำบล',
+      'ขอบเขตตำบล shapefile',
     ],
     downloads: toDistributions([...catalog.boundaryFiles, ...catalog.datawrapperFiles]),
     sources: ['https://data.humdata.org/dataset/cod-ab-tha'],
@@ -223,7 +239,7 @@ export async function downloadsLd(page: URL) {
       name: 'GeoThai Downloads',
       alternateName: 'ดาวน์โหลดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ และขอบเขตแผนที่ประเทศไทย (GeoThai)',
       description:
-        'Direct downloads for Thailand provinces, districts, subdistricts, postal codes (CSV UTF-8 BOM, JSON) and administrative boundary polygons (GeoJSON, TopoJSON, Datawrapper) on official DOPA codes.',
+        'Direct downloads for Thailand provinces, districts, subdistricts, postal codes (CSV UTF-8 BOM, JSON, Excel XLSX, SQLite) and administrative boundary polygons (GeoJSON, TopoJSON, Shapefile for QGIS/ArcGIS, Datawrapper) on official DOPA codes.',
       url: page.href,
       org: ORG_URL,
       datasets: [dataDataset, boundariesDataset],
