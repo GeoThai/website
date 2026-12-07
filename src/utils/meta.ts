@@ -29,6 +29,11 @@ export const HUB_META = {
     description:
       'วางตารางชื่อจังหวัดหรืออำเภอไทยเพื่อสร้างแผนที่สี (Choropleth) และส่งออก CSV พร้อมรหัส DOPA, SVG หรือใช้กับ Datawrapper ทำงานในเบราว์เซอร์ทั้งหมด',
   },
+  downloads: {
+    title: 'Downloads: ข้อมูลจังหวัด ตำบล CSV, JSON, GeoJSON · GeoThai',
+    description:
+      'ดาวน์โหลดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย ไฟล์ CSV (UTF-8 BOM เปิดใน Excel), JSON, tree.json และขอบเขต GeoJSON/TopoJSON รหัส DOPA ฟรี',
+  },
 };
 
 const DESCRIPTION_LIMIT = 155;

@@ -1,0 +1,131 @@
+---
+import { cn } from '@/utils/cn';
+import type { PreviewTable } from '@/utils/downloads';
+import { num } from '@/utils/format';
+
+type Props = {
+  id?: string;
+  label?: string;
+  tables: PreviewTable[];
+  class?: string;
+};
+
+const {
+  id = 'table-preview',
+  label = 'Dataset table preview',
+  tables,
+  class: className,
+} = Astro.props;
+---
+
+<div data-preview-tabs={id} class={cn('grid gap-4', className)}>
+  <div role="tablist" aria-label={label} class="flex flex-wrap gap-1.5">
+    {tables.map((t, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${id}-tab-${t.id}`}
+        aria-controls={`${id}-panel-${t.id}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+        class="min-h-9 rounded-full px-4 text-slate text-sm transition-colors hover:text-black aria-selected:bg-black aria-selected:text-white"
+      >
+        {t.label}
+      </button>
+    ))}
+  </div>
+
+  {tables.map((t, i) => (
+    <div
+      role="tabpanel"
+      id={`${id}-panel-${t.id}`}
+      aria-labelledby={`${id}-tab-${t.id}`}
+      hidden={i !== 0}
+    >
+      <div class="grid gap-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="font-mono text-sm">{t.path}</span>
+          <span class="text-slate text-sm tabular-nums">
+            Showing {t.rows.length} of {num(t.rowsCount)} rows
+          </span>
+        </div>
+
+        <div class="overflow-x-auto rounded-panel border border-line bg-white">
+          <table class="w-full border-collapse text-left text-sm">
+            <thead class="border-line border-b bg-mist">
+              <tr>
+                {t.fields.map((field) => (
+                  <th
+                    scope="col"
+                    title={field.description}
+                    class="whitespace-nowrap px-4 py-3 align-top"
+                  >
+                    <span class="font-medium font-mono text-black">{field.name}</span>
+                    <span class="block font-normal font-sans text-slate text-xs">{field.type}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {t.rows.map((row) => (
+                <tr class="border-line border-b last:border-b-0">
+                  {row.map((cell, colIdx) => (
+                    <td
+                      class={cn(
+                        'whitespace-nowrap px-4 py-3 align-top tabular-nums',
+                        colIdx === 0 ? 'font-mono text-black' : 'text-slate',
+                        cell === '' && 'text-slate/60',
+                      )}
+                    >
+                      {cell || '—'}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-slate text-xs">
+          Hover any column header for field details. Empty cells are shown as —.
+        </p>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-preview-tabs]')) {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    const show = (tab: HTMLButtonElement, focus = false) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      }
+      if (focus) tab.focus();
+    };
+
+    for (const [i, tab] of tabs.entries()) {
+      tab.addEventListener('click', () => {
+        show(tab);
+      });
+      tab.addEventListener('keydown', (e) => {
+        const target = {
+          ArrowRight: i + 1,
+          ArrowLeft: i - 1,
+          Home: 0,
+          End: tabs.length - 1,
+        }[e.key];
+        if (target === undefined) return;
+        const next = tabs[(target + tabs.length) % tabs.length];
+        if (!next) return;
+        e.preventDefault();
+        show(next, true);
+      });
+    }
+  }
+</script>

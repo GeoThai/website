@@ -104,6 +104,7 @@ test('renderLlms writes a short llms.txt with counts, packages, downloads and pa
   expect(text).toContain('CC BY 3.0 IGO');
   expect(text).toContain(`${ctx.orgUrl}/boundaries/releases/latest/download/provinces.geojson`);
   expect(text).toContain(`${ctx.orgUrl}/boundaries/releases/latest/download/boundaries.topojson`);
+  expect(text).toContain(`${ctx.siteUrl}/downloads/`);
   expect(text).toContain(`${ctx.siteUrl}/docs/`);
   expect(text).toContain(`${ctx.siteUrl}/map/`);
   expect(text).toContain(`${ctx.siteUrl}/postal-codes/`);
@@ -152,4 +153,5 @@ test('renderLlmsFull writes a self-contained reference with code, schemas and bo
   expect(text).toContain('2 MB');
   expect(text).toContain(`${ctx.cdnUrl}/json/tree.json`);
   expect(text).toContain(`${ctx.orgUrl}/boundaries/releases/latest/download/subdistricts.geojson`);
+  expect(text).toContain(`${ctx.siteUrl}/downloads/`);
 });

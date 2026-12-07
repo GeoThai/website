@@ -312,6 +312,11 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
             ))}
           </ul>
         </div>
+        <div data-item class="mt-6 flex flex-wrap gap-3">
+          <Button href="/downloads/" variant="quiet" size="sm">
+            Browse all downloads &amp; previews
+          </Button>
+        </div>
       </section>
 
       <section id="formats" data-doc aria-labelledby="formats-title">
@@ -468,6 +473,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
             <div class="flex flex-wrap gap-3">
               <Button href={downloadUrl('csv')} variant="quiet" size="sm">geothai-csv.zip</Button>
               <Button href={downloadUrl('json')} variant="quiet" size="sm">geothai-json.zip</Button>
+              <Button href="/downloads/" variant="quiet" size="sm">All downloads</Button>
             </div>
           </div>
         </div>

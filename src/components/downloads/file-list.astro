@@ -1,0 +1,63 @@
+---
+import { Icon } from 'astro-icon/components';
+
+import { cn } from '@/utils/cn';
+import type { DownloadFile } from '@/utils/downloads';
+
+type Props = {
+  items: DownloadFile[];
+  class?: string;
+};
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class={cn('border-line border-t', className)}>
+  {items.map((item) => {
+    const downloadable = Boolean(item.href) && !item.comingSoon;
+
+    return (
+      <li class="border-line border-b">
+        {downloadable ? (
+          <a
+            href={item.href}
+            class="grid gap-2 rounded-panel px-3 py-4 transition-colors hover:bg-mist md:grid-cols-12 md:items-baseline md:gap-6"
+          >
+            <span class="flex flex-wrap items-center gap-2 md:col-span-4">
+              <Icon
+                name="solar:download-minimalistic-linear"
+                class="size-4 shrink-0 text-slate"
+                aria-hidden="true"
+              />
+              <span class="font-medium">{item.name}</span>
+              <span class="rounded-full border border-line px-2 py-0.5 text-slate text-xs">
+                {item.format}
+              </span>
+            </span>
+            <span class="text-pretty text-slate text-sm md:col-span-5">{item.what}</span>
+            <span class="flex flex-wrap items-center gap-x-2 text-slate text-sm tabular-nums md:col-span-3 md:justify-end md:text-right">
+              {item.count && <span>{item.count}</span>}
+              {item.count && item.size && <span aria-hidden="true">·</span>}
+              {item.size && <span>{item.size}</span>}
+            </span>
+          </a>
+        ) : (
+          <div class="grid gap-2 px-3 py-4 md:grid-cols-12 md:items-baseline md:gap-6">
+            <span class="flex flex-wrap items-center gap-2 md:col-span-4">
+              <span class="font-medium text-slate">{item.name}</span>
+              <span class="rounded-full border border-line px-2 py-0.5 text-slate text-xs">
+                {item.format}
+              </span>
+            </span>
+            <span class="text-pretty text-slate text-sm md:col-span-5">{item.what}</span>
+            <span class="flex md:col-span-3 md:justify-end">
+              <span class="inline-flex items-center rounded-full border border-line bg-mist px-2.5 py-0.5 font-medium text-slate text-xs">
+                Coming soon
+              </span>
+            </span>
+          </div>
+        )}
+      </li>
+    );
+  })}
+</ul>

@@ -38,7 +38,10 @@ const rows = Array.from({ length: ROWS }, (_, r) => sample.filter((_, i) => i % 
       >
         Build on places you can trust.
       </h2>
-      <Button href={REPO_URL}>Get the data on GitHub</Button>
+      <div class="flex flex-wrap gap-3">
+        <Button href="/downloads/">Get the data</Button>
+        <Button href={REPO_URL} variant="quiet">GitHub</Button>
+      </div>
     </div>
   </Container>
 </section>

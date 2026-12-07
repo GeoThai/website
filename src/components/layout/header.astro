@@ -2,9 +2,9 @@
 import Logo from '@/assets/logo.svg';
 import Button from '@/components/ui/button.astro';
 import Container from '@/components/ui/container.astro';
-import { REPO_URL } from '@/lib/data';
 
 const path = Astro.url.pathname;
+const hideCta = path === '/' || path === '/downloads/';
 const links = [
   {
     href: '/provinces/',
@@ -46,11 +46,11 @@ const links = [
       </ul>
       <span
         id="header-cta"
-        data-collapsed={path === '/' ? '' : undefined}
-        inert={path === '/'}
+        data-collapsed={hideCta ? '' : undefined}
+        inert={hideCta}
         class="flex max-w-48 overflow-hidden rounded-full transition-all duration-700 ease-pill data-collapsed:-ml-6 data-collapsed:max-w-0 data-collapsed:opacity-0 max-md:hidden motion-reduce:transition-none"
       >
-        <Button href={REPO_URL} class="whitespace-nowrap">Get the data</Button>
+        <Button href="/downloads/" class="whitespace-nowrap">Get the data</Button>
       </span>
       <button
         id="menu-button"
@@ -121,7 +121,7 @@ const links = [
           </li>
         ))}
       </ul>
-      <Button href={REPO_URL}>Get the data</Button>
+      <Button href="/downloads/">Get the data</Button>
     </nav>
   </Container>
 </header>

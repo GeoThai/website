@@ -1,0 +1,402 @@
+---
+import FileList from '@/components/downloads/file-list.astro';
+import TablePreview from '@/components/downloads/table-preview.astro';
+import Breadcrumb from '@/components/place/breadcrumb.astro';
+import Button from '@/components/ui/button.astro';
+import CodeBlock from '@/components/ui/code-block.astro';
+import Container from '@/components/ui/container.astro';
+import Base from '@/layouts/base.astro';
+import {
+  BOUNDARIES_URL,
+  CDN_URL,
+  DATA_VERSION,
+  downloadUrl,
+  REPO_URL,
+  releaseUrl,
+} from '@/lib/data';
+import { downloadsLd, loadDownloads } from '@/lib/downloads';
+import { count, num } from '@/utils/format';
+import { HUB_META } from '@/utils/meta';
+
+const { datapackage, byPostal, manifest, catalog, previews } = await loadDownloads();
+const page = new URL(Astro.url.pathname, Astro.site);
+const jsonLd = await downloadsLd(page);
+
+const trail = [{ label: 'Home', href: '/' }, { label: 'Downloads' }];
+const boundariesVersion = `v${manifest.version}`;
+const boundariesReleaseUrl = `${BOUNDARIES_URL}/releases/tag/${boundariesVersion}`;
+const csvZipSize = catalog.bundles.find((b) => b.name === 'geothai-csv.zip')?.size;
+const jsonZipSize = catalog.bundles.find((b) => b.name === 'geothai-json.zip')?.size;
+const sourceAsOf = manifest.sources[0]?.as_of;
+
+const nav = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'tabular', label: 'CSV & JSON' },
+  { id: 'preview', label: 'Column preview' },
+  { id: 'boundaries', label: 'GIS boundaries' },
+  { id: 'excel', label: 'Excel guide' },
+  { id: 'licenses', label: 'Licenses' },
+];
+
+const cdnBase = `${CDN_URL}/csv/subdistricts.csv
+${CDN_URL}/json/tree.json`;
+
+const featureShape = `{
+  "code": "100101",
+  "codes": ["100101"],
+  "district_code": "1001",
+  "province_code": "10",
+  "name_th": "พระบรมมหาราชวัง",
+  "name_en": "Phra Borom Maha Ratchawang"
+}`;
+---
+
+<Base jsonLd={jsonLd} title={HUB_META.downloads.title} description={HUB_META.downloads.description}>
+  <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-20 md:py-24">
+    <aside class="md:col-span-1">
+      <nav aria-label="Downloads" class="md:sticky md:top-24">
+        <p class="text-slate text-sm">On this page</p>
+        <ul class="mt-3 grid gap-1">
+          {nav.map((n) => (
+            <li>
+              <a href={`#${n.id}`} class="block py-1 text-slate hover:text-black">
+                {n.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="grid gap-24 md:col-span-4">
+      <section id="overview" data-doc aria-labelledby="overview-title">
+        <Breadcrumb trail={trail} />
+        <h1 id="overview-title" class="mt-8 text-balance font-semibold text-title tracking-display">
+          Downloads
+        </h1>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Direct files for Thailand&apos;s{' '}
+          {count(datapackage.counts.provinces ?? 0, 'province')},{' '}
+          {count(datapackage.counts.districts ?? 0, 'district')},{' '}
+          {count(datapackage.counts.subdistricts ?? 0, 'subdistrict')}{' '}
+          and{' '}
+          {count(byPostal.size, 'postal code')}{' '}
+          — ข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ และขอบเขตแผนที่ประเทศไทยในรูปแบบ CSV (UTF-8 BOM เปิดใน
+          Excel), JSON, GeoJSON และ TopoJSON
+        </p>
+        <div data-item class="mt-8 flex flex-wrap gap-3">
+          <Button href={downloadUrl('csv')}>
+            Download CSV zip{csvZipSize ? ` (${csvZipSize})` : ''}
+          </Button>
+          <Button href={downloadUrl('json')} variant="quiet">
+            Download JSON zip{jsonZipSize ? ` (${jsonZipSize})` : ''}
+          </Button>
+          <Button href="#boundaries" variant="quiet">GIS boundaries</Button>
+        </div>
+        <ul class="mt-10 border-line border-t">
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Coverage / ครอบคลุม</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              {num(datapackage.counts.provinces ?? 77)}{' '}จังหวัด (provinces),{' '}
+              {num(datapackage.counts.districts ?? 928)}{' '}อำเภอ/เขต (districts),{' '}
+              {num(datapackage.counts.subdistricts ?? 7436)}{' '}ตำบล/แขวง (subdistricts),{' '}
+              {num(byPostal.size)}{' '}รหัสไปรษณีย์ (postal codes),{' '}
+              {num(datapackage.counts.abolished ?? 1583)}{' '}พื้นที่ยุบเลิก (abolished) —
+              อ้างอิงรหัสกรมการปกครอง (DOPA codes)
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Formats / รูปแบบไฟล์</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              CSV (UTF-8 with BOM เปิดภาษาไทยใน Excel ได้ทันที), JSON (flat tables +{' '}
+              <span class="text-black">tree.json</span>{' '}
+              +{' '}
+              <span class="text-black">abolished.json</span>), GeoJSON และ TopoJSON (QGIS /
+              Datawrapper)
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Versions / เวอร์ชัน</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              <a href={releaseUrl()} class="text-black underline underline-offset-4">
+                GeoThai/data {DATA_VERSION}
+              </a>
+              {' '}·{' '}
+              <a href={boundariesReleaseUrl} class="text-black underline underline-offset-4">
+                GeoThai/boundaries {boundariesVersion}
+              </a>
+              {' '}— ลิงก์ทุกไฟล์ปักเวอร์ชันไม่เปลี่ยนย้อนหลัง
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Licenses / ใบอนุญาต</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              <a href="#licenses" class="text-black underline underline-offset-4">GeoThai/data</a>
+              {' '}ใช้ CC BY 4.0 ·{' '}
+              <a href="#licenses" class="text-black underline underline-offset-4">
+                GeoThai/boundaries
+              </a>
+              {' '}ใช้ CC BY 3.0 IGO (แยกใบอนุญาตชัดเจน)
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="tabular" data-doc aria-labelledby="tabular-title">
+        <h2 id="tabular-title" class="text-balance font-semibold text-title tracking-display">
+          CSV &amp; JSON
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Tabular releases from{' '}
+          <a href={REPO_URL} class="text-black underline underline-offset-4">GeoThai/data</a>{' '}
+          ({DATA_VERSION},{' '}
+          <span class="text-black">CC BY 4.0</span>). Every active table is sorted by DOPA code;
+          abolished areas live in{' '}
+          <span class="text-black">abolished.csv</span>{' '}
+          /{' '}
+          <span class="text-black">abolished.json</span>{' '}
+          with successors.
+        </p>
+        <div class="mt-10 grid gap-12">
+          <div data-item class="grid gap-4">
+            <h3 class="font-medium text-lg">Bundles</h3>
+            <FileList items={catalog.bundles} />
+          </div>
+          <div data-item class="grid gap-4">
+            <h3 class="font-medium text-lg">CSV files (UTF-8 with BOM)</h3>
+            <FileList items={catalog.csvFiles} />
+          </div>
+          <div data-item class="grid gap-4">
+            <h3 class="font-medium text-lg">JSON files &amp; metadata</h3>
+            <FileList items={catalog.jsonFiles} />
+          </div>
+          <div data-item class="grid gap-4">
+            <h3 class="font-medium text-lg">Pinned jsDelivr URLs</h3>
+            <CodeBlock code={cdnBase} />
+            <div class="flex flex-wrap gap-3">
+              <Button href={releaseUrl()} variant="quiet" size="sm">
+                Release {DATA_VERSION} &amp; checksums
+              </Button>
+              <Button href="/docs/" variant="quiet" size="sm">
+                Code examples &amp; packages
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="preview" data-doc aria-labelledby="preview-title">
+        <h2 id="preview-title" class="text-balance font-semibold text-title tracking-display">
+          Column preview
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Inspect the exact columns, field types and first five rows of release{' '}
+          <span class="text-black">{DATA_VERSION}</span>{' '}
+          before downloading — ดูตัวอย่างคอลัมน์และข้อมูลจริง 5 แถวแรกของแต่ละตาราง
+        </p>
+        <div data-item class="mt-10 grid gap-4">
+          <TablePreview tables={previews} />
+          <p class="max-w-2xl text-pretty text-slate text-sm">
+            In{' '}
+            <span class="text-black">subdistricts.csv</span>, parent names are omitted to keep the
+            table normalized — join on{' '}
+            <span class="text-black">province_code</span>{' '}
+            and{' '}
+            <span class="text-black">district_code</span>, or use{' '}
+            <span class="text-black">tree.json</span>{' '}
+            for one nested file. Multiple{' '}
+            <span class="text-black">postal_codes</span>{' '}
+            are separated by a space.
+          </p>
+        </div>
+      </section>
+
+      <section id="boundaries" data-doc aria-labelledby="boundaries-title">
+        <h2 id="boundaries-title" class="text-balance font-semibold text-title tracking-display">
+          GIS boundaries
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Province, district and subdistrict polygons from{' '}
+          <a href={BOUNDARIES_URL} class="text-black underline underline-offset-4">
+            GeoThai/boundaries
+          </a>{' '}
+          ({boundariesVersion},{' '}
+          <span class="text-black">CC BY 3.0 IGO</span>), keyed on the same DOPA codes. Simplified
+          with{' '}
+          <span class="text-black">{manifest.simplify}</span>{' '}
+          at{' '}
+          <span class="text-black">{manifest.precision}</span>{' '}
+          precision (about 10 m).
+        </p>
+        <div class="mt-10 grid gap-12">
+          <div data-item class="grid gap-4">
+            <h3 class="font-medium text-lg">GeoJSON &amp; TopoJSON (QGIS / GeoPandas / Web)</h3>
+            <FileList items={catalog.boundaryFiles} />
+          </div>
+          <div data-item class="grid gap-4">
+            <h3 class="font-medium text-lg">Datawrapper TopoJSON (&lt; 2 MB)</h3>
+            <p class="max-w-2xl text-pretty text-slate">
+              Lighter custom base maps sized under Datawrapper&apos;s 2 MB upload limit. Upload a
+              TopoJSON file and match your data on the{' '}
+              <span class="text-black">code</span>{' '}
+              column.
+            </p>
+            <FileList items={catalog.datawrapperFiles} />
+            <div class="flex flex-wrap gap-3">
+              <Button href="/map/" variant="quiet" size="sm">
+                Match Thai names to DOPA codes on /map/
+              </Button>
+              <Button href={boundariesReleaseUrl} variant="quiet" size="sm">
+                Boundaries {boundariesVersion} on GitHub
+              </Button>
+            </div>
+          </div>
+          <div data-item class="grid gap-4">
+            <h3 class="font-medium text-lg">Feature properties</h3>
+            <CodeBlock code={featureShape} lang="json" />
+            <p class="max-w-2xl text-pretty text-slate text-sm">
+              <span class="text-black">{num(manifest.shared_shapes.length)}</span>{' '}
+              shared Bangkok khwaeng polygons cover newer subdistricts cut after the 2022 source
+              lines. Those features carry{' '}
+              <span class="text-black">&quot;code&quot;: null</span>{' '}
+              and list every covered subdistrict in{' '}
+              <span class="text-black">codes</span>{' '}
+              — match on{' '}
+              <span class="text-black">codes</span>{' '}
+              when joining subdistrict data.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="excel" data-doc aria-labelledby="excel-title">
+        <h2 id="excel-title" class="text-balance font-semibold text-title tracking-display">
+          Open in Excel
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          วิธีเปิดไฟล์ CSV ภาษาไทยใน Excel และ Google Sheets โดยไม่ให้สระเพี้ยนหรือเลขศูนย์นำหน้าหาย
+        </p>
+        <ol class="mt-10 border-line border-t">
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">1. Double-click directly</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              Every CSV file starts with a{' '}
+              <span class="text-black">UTF-8 BOM</span>, so Thai province, district and subdistrict
+              names open cleanly in Excel on Windows and macOS without manual encoding fixes.
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">2. Keep leading zeros</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              หากนำเข้าด้วยตนเอง ให้เลือก{' '}
+              <span class="text-black">Data → From Text/CSV → 65001: Unicode (UTF-8)</span>{' '}
+              แล้วตั้งชนิดคอลัมน์{' '}
+              <span class="text-black">code</span>,{' '}
+              <span class="text-black">province_code</span>,{' '}
+              <span class="text-black">district_code</span>{' '}
+              และ{' '}
+              <span class="text-black">postal_codes</span>{' '}
+              เป็น{' '}
+              <span class="text-black">Text</span>
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">3. Map from a table</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              มีตารางชื่อจังหวัดหรืออำเภออยู่แล้วและอยากแปลงเป็นรหัส DOPA หรือทำแผนที่? วางตารางได้ที่หน้า{' '}
+              <a href="/map/" class="text-black underline underline-offset-4">/map/</a>{' '}
+              (ทำงานในเบราว์เซอร์ทั้งหมด) หรือใช้แพ็กเกจ{' '}
+              <a href="/docs/#packages" class="text-black underline underline-offset-4">
+                @geothai/core / geothai Python
+              </a>
+            </span>
+          </li>
+        </ol>
+      </section>
+
+      <section id="licenses" data-doc aria-labelledby="licenses-title">
+        <h2 id="licenses-title" class="text-balance font-semibold text-title tracking-display">
+          Licenses
+        </h2>
+        <p data-lead class="mt-5 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Tabular data and GIS boundary polygons ship under separate open licenses because the
+          polygon geometry originates from OCHA COD-AB.
+        </p>
+        <ul class="mt-10 border-line border-t">
+          <li data-item class="grid gap-2 border-line border-b py-5 md:grid-cols-12 md:gap-6">
+            <div class="md:col-span-4">
+              <p class="font-medium">GeoThai/data</p>
+              <p class="text-slate text-sm">CC BY 4.0</p>
+            </div>
+            <div class="grid gap-2 text-pretty text-slate md:col-span-8">
+              <p>
+                CSV, JSON,{' '}
+                <span class="text-black">tree.json</span>{' '}
+                and{' '}
+                <span class="text-black">abolished.json</span>. Free to use, share and adapt,
+                including commercially. Credit{' '}
+                <span class="text-black">&quot;GeoThai&quot;</span>.
+              </p>
+              <p class="text-sm">
+                <a
+                  href={`${REPO_URL}/blob/main/LICENSE`}
+                  class="text-black underline underline-offset-4"
+                >
+                  LICENSE
+                </a>
+                {' · '}
+                <a
+                  href={`${REPO_URL}/blob/main/NOTICE`}
+                  class="text-black underline underline-offset-4"
+                >
+                  NOTICE
+                </a>
+              </p>
+            </div>
+          </li>
+          <li data-item class="grid gap-2 border-line border-b py-5 md:grid-cols-12 md:gap-6">
+            <div class="md:col-span-4">
+              <p class="font-medium">GeoThai/boundaries</p>
+              <p class="text-slate text-sm">CC BY 3.0 IGO</p>
+            </div>
+            <div class="grid gap-2 text-pretty text-slate md:col-span-8">
+              <p>
+                GeoJSON, TopoJSON and Datawrapper base maps derived from OCHA COD-AB Thailand (Royal
+                Thai Survey Department{sourceAsOf ? `, as of ${sourceAsOf}` : ''}). Credit{' '}
+                <span class="text-black">
+                  &quot;GeoThai, from OCHA COD-AB and the Royal Thai Survey Department&quot;
+                </span>
+                .
+              </p>
+              <p class="text-sm">
+                <a
+                  href={`${BOUNDARIES_URL}/blob/main/LICENSE`}
+                  class="text-black underline underline-offset-4"
+                >
+                  LICENSE
+                </a>
+                {' · '}
+                <a
+                  href={`${BOUNDARIES_URL}/blob/main/NOTICE`}
+                  class="text-black underline underline-offset-4"
+                >
+                  NOTICE
+                </a>
+              </p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </Container>
+</Base>
+
+<script>
+  import { revealSection } from '@/lib/motion';
+
+  for (const section of document.querySelectorAll<HTMLElement>('[data-doc]')) {
+    const title = section.querySelector<HTMLElement>('h1, h2');
+    const items = [...section.querySelectorAll('[data-item]')];
+    if (title) revealSection(section, title, section.querySelector('[data-lead]'), items);
+  }
+</script>

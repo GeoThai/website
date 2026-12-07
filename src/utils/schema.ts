@@ -53,7 +53,7 @@ type DatasetInfo = {
   repo: string;
   org: string;
   keywords?: string[];
-  downloads: { format: string; url: string }[];
+  downloads: { format: string; url: string; name?: string; contentSize?: string }[];
   sources: string[];
   hasPart?: Thing[];
 };
@@ -88,8 +88,31 @@ export const dataset = (d: DatasetInfo) => ({
     '@type': 'DataDownload',
     encodingFormat: x.format,
     contentUrl: x.url,
+    ...(x.name && { name: x.name }),
+    ...(x.contentSize && { contentSize: x.contentSize }),
   })),
   ...(d.hasPart?.length && { hasPart: d.hasPart }),
+});
+
+type DataCatalogInfo = {
+  name: string;
+  alternateName?: string;
+  description: string;
+  url: string;
+  org: string;
+  datasets: Thing[];
+};
+
+/** Every GeoThai dataset in one DataCatalog, so search engines see the collection. */
+export const dataCatalog = (d: DataCatalogInfo) => ({
+  '@type': 'DataCatalog',
+  name: d.name,
+  ...(d.alternateName && { alternateName: d.alternateName }),
+  description: d.description,
+  url: d.url,
+  inLanguage: ['en', 'th'],
+  creator: { '@type': 'Organization', name: 'GeoThai', url: d.org },
+  dataset: d.datasets,
 });
 
 type WebApplicationInfo = {

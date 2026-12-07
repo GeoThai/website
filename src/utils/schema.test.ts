@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test';
 import {
   administrativeArea,
   breadcrumbs,
+  dataCatalog,
   dataset,
   graph,
   softwareSourceCode,
@@ -156,6 +157,92 @@ test('techArticle returns a bilingual TechArticle with organization author', () 
       org: 'https://github.com/GeoThai',
     }),
   ).not.toHaveProperty('alternativeHeadline');
+});
+
+test('dataset adds optional download name and contentSize', () => {
+  const base = {
+    name: 'GeoThai',
+    description: 'Thailand administrative divisions',
+    url: 'https://geothai.fasu.dev/',
+    version: '2026-01-01',
+    created: '2026-01-01',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    repo: 'https://github.com/GeoThai/data',
+    org: 'https://github.com/GeoThai',
+    sources: ['https://example.com/source'],
+  };
+
+  const enriched = dataset({
+    ...base,
+    downloads: [
+      {
+        format: 'text/csv',
+        url: 'https://example.com/provinces.csv',
+        name: 'provinces.csv',
+        contentSize: '2912',
+      },
+      { format: 'application/zip', url: 'https://example.com/data.zip' },
+    ],
+  });
+
+  expect(enriched.distribution).toEqual([
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'text/csv',
+      contentUrl: 'https://example.com/provinces.csv',
+      name: 'provinces.csv',
+      contentSize: '2912',
+    },
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'application/zip',
+      contentUrl: 'https://example.com/data.zip',
+    },
+  ]);
+});
+
+test('dataCatalog gathers datasets with optional alternateName', () => {
+  const entry = dataset({
+    name: 'GeoThai',
+    description: 'Thailand administrative divisions',
+    url: 'https://geothai.fasu.dev/',
+    version: '2026-01-01',
+    created: '2026-01-01',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    repo: 'https://github.com/GeoThai/data',
+    org: 'https://github.com/GeoThai',
+    downloads: [],
+    sources: [],
+  });
+
+  const minimal = dataCatalog({
+    name: 'GeoThai Data Catalog',
+    description: 'Thailand administrative divisions as open data.',
+    url: 'https://geothai.fasu.dev/data/',
+    org: 'https://github.com/GeoThai',
+    datasets: [entry],
+  });
+
+  expect(minimal).toEqual({
+    '@type': 'DataCatalog',
+    name: 'GeoThai Data Catalog',
+    description: 'Thailand administrative divisions as open data.',
+    url: 'https://geothai.fasu.dev/data/',
+    inLanguage: ['en', 'th'],
+    creator: { '@type': 'Organization', name: 'GeoThai', url: 'https://github.com/GeoThai' },
+    dataset: [entry],
+  });
+  expect(minimal).not.toHaveProperty('alternateName');
+
+  const enriched = dataCatalog({
+    name: 'GeoThai Data Catalog',
+    alternateName: 'แคตตาล็อกข้อมูล GeoThai',
+    description: 'Thailand administrative divisions as open data.',
+    url: 'https://geothai.fasu.dev/data/',
+    org: 'https://github.com/GeoThai',
+    datasets: [entry],
+  });
+  expect(enriched.alternateName).toBe('แคตตาล็อกข้อมูล GeoThai');
 });
 
 test('softwareSourceCode returns a SoftwareSourceCode entry', () => {

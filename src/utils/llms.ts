@@ -84,6 +84,7 @@ export function renderLlms(ctx: LlmsContext) {
 ## Key Pages
 
 - [Home](${site}/): search any province, district, subdistrict or postal code
+- [Downloads](${site}/downloads/): CSV (UTF-8 BOM for Excel), JSON, GeoJSON, TopoJSON and Datawrapper files with column previews and licenses
 - [Docs](${site}/docs/): files, formats, packages and versions
 - [Map](${site}/map/): turn a table of Thai names into a filled map
 - [Provinces](${site}/provinces/): all ${num(counts.provinces ?? 0)} provinces
@@ -225,6 +226,7 @@ License: CC BY 3.0 IGO. The source is OCHA COD-AB Thailand, from the Royal Thai 
 
 ${[
   ['Home', `${site}/`],
+  ['Downloads', `${site}/downloads/`],
   ['Docs', `${site}/docs/`],
   ['Map', `${site}/map/`],
   ['Provinces', `${site}/provinces/`],
