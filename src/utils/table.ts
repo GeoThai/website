@@ -1,3 +1,5 @@
+import { csvCell } from './csv';
+
 /** One row of a pasted table: the area name as written, and its number. */
 export type TableRow = { name: string; value: number };
 
@@ -35,8 +37,6 @@ export function parseTable(text: string): { rows: TableRow[]; skipped: string[] 
   }
   return { rows, skipped };
 }
-
-const csvCell = (text: string) => (/[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text);
 
 /**
  * Writes the rows back as CSV with a code column, for Datawrapper, Flourish or a spreadsheet.

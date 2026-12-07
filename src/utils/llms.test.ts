@@ -107,6 +107,7 @@ test('renderLlms writes a short llms.txt with counts, packages, downloads and pa
   expect(text).toContain(`${ctx.siteUrl}/downloads/`);
   expect(text).toContain(`${ctx.siteUrl}/docs/`);
   expect(text).toContain(`${ctx.siteUrl}/map/`);
+  expect(text).toContain(`${ctx.siteUrl}/match/`);
   expect(text).toContain(`${ctx.siteUrl}/postal-codes/`);
   expect(text).toContain(`${ctx.siteUrl}/changelog/`);
   expect(text).toContain(`${ctx.siteUrl}/llms-full.txt`);
@@ -154,4 +155,5 @@ test('renderLlmsFull writes a self-contained reference with code, schemas and bo
   expect(text).toContain(`${ctx.cdnUrl}/json/tree.json`);
   expect(text).toContain(`${ctx.orgUrl}/boundaries/releases/latest/download/subdistricts.geojson`);
   expect(text).toContain(`${ctx.siteUrl}/downloads/`);
+  expect(text).toContain(`${ctx.siteUrl}/match/`);
 });

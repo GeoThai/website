@@ -20,6 +20,14 @@ test('downloads metadata covers Thai and English download terms', () => {
   expect(combined).toContain('จังหวัด');
 });
 
+test('match metadata covers Thai and English DOPA CSV matching terms', () => {
+  const combined = `${HUB_META.match.title} ${HUB_META.match.description}`;
+  expect(combined).toContain('DOPA');
+  expect(combined).toContain('CSV');
+  expect(combined).toContain('ตำบล');
+  expect(combined).toContain('จังหวัด');
+});
+
 test('postal titles list Thai provinces', () => {
   expect(postalTitle('10200', [bangkok])).toBe(
     'รหัสไปรษณีย์ 10200 กรุงเทพมหานคร · Postal Code · GeoThai',

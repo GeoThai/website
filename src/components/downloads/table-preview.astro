@@ -54,40 +54,44 @@ const {
           </span>
         </div>
 
-        <div class="overflow-x-auto rounded-panel border border-line bg-white">
-          <table class="w-full border-collapse text-left text-sm">
-            <thead class="border-line border-b bg-mist">
-              <tr>
-                {t.fields.map((field) => (
-                  <th
-                    scope="col"
-                    title={field.description}
-                    class="whitespace-nowrap px-4 py-3 align-top"
-                  >
-                    <span class="font-medium font-mono text-black">{field.name}</span>
-                    <span class="block font-normal font-sans text-slate text-xs">{field.type}</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {t.rows.map((row) => (
-                <tr class="border-line border-b last:border-b-0">
-                  {row.map((cell, colIdx) => (
-                    <td
-                      class={cn(
-                        'whitespace-nowrap px-4 py-3 align-top tabular-nums',
-                        colIdx === 0 ? 'font-mono text-black' : 'text-slate',
-                        cell === '' && 'text-slate/60',
-                      )}
+        <div class="overflow-hidden rounded-panel border border-line bg-white">
+          <div class="thin-scrollbar overflow-x-auto">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead class="border-line border-b bg-mist">
+                <tr>
+                  {t.fields.map((field) => (
+                    <th
+                      scope="col"
+                      title={field.description}
+                      class="whitespace-nowrap px-4 py-3 align-top"
                     >
-                      {cell || '—'}
-                    </td>
+                      <span class="font-medium font-mono text-black">{field.name}</span>
+                      <span class="block font-normal font-sans text-slate text-xs">
+                        {field.type}
+                      </span>
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {t.rows.map((row) => (
+                  <tr class="border-line border-b last:border-b-0">
+                    {row.map((cell, colIdx) => (
+                      <td
+                        class={cn(
+                          'whitespace-nowrap px-4 py-3 align-top tabular-nums',
+                          colIdx === 0 ? 'font-mono text-black' : 'text-slate',
+                          cell === '' && 'text-slate/60',
+                        )}
+                      >
+                        {cell || '—'}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <p class="text-slate text-xs">

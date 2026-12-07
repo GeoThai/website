@@ -87,6 +87,7 @@ export function renderLlms(ctx: LlmsContext) {
 - [Downloads](${site}/downloads/): CSV (UTF-8 BOM for Excel), JSON, GeoJSON, TopoJSON and Datawrapper files with column previews and licenses
 - [Docs](${site}/docs/): files, formats, packages and versions
 - [Map](${site}/map/): turn a table of Thai names into a filled map
+- [Match](${site}/match/): upload or paste a CSV of Thai address names to attach 6-digit DOPA codes and resolve abolished areas in the browser
 - [Provinces](${site}/provinces/): all ${num(counts.provinces ?? 0)} provinces
 - [Postal codes](${site}/postal-codes/): every postal code and its subdistricts
 - [Changelog](${site}/changelog/): what changed in each release
@@ -229,6 +230,7 @@ ${[
   ['Downloads', `${site}/downloads/`],
   ['Docs', `${site}/docs/`],
   ['Map', `${site}/map/`],
+  ['Match', `${site}/match/`],
   ['Provinces', `${site}/provinces/`],
   ['Postal codes', `${site}/postal-codes/`],
   ['Changelog', `${site}/changelog/`],

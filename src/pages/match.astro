@@ -1,0 +1,736 @@
+---
+import { Icon } from 'astro-icon/components';
+
+import Breadcrumb from '@/components/place/breadcrumb.astro';
+import Button from '@/components/ui/button.astro';
+import Container from '@/components/ui/container.astro';
+import Base from '@/layouts/base.astro';
+import { matchLd } from '@/lib/data';
+import { HUB_META } from '@/utils/meta';
+
+const sample = [
+  'รหัสอ้างอิง\tตำบล\tอำเภอ\tจังหวัด\tรหัสไปรษณีย์',
+  'R01\tต.เกาะเต่า\tอ.เกาะพะงัน\tสุราษฎร์ธานี\t84360',
+  'R02\tแขวงพระบรมมหาราชวัง\tเขตพระนคร\tกทม\t10200',
+  'R03\tต.ตลาด\tอ.เมือง\tสุราษฎร์ธานี\t',
+  'R04\tวังทอง\t\t\t',
+  'R05\tแขวงบางนา\tเขตบางนา\tกทม\t10260',
+  'R06\tบ้านตัวอย่าง\tเมือง\tเชียงใหม่\t',
+].join('\n');
+
+const trail = [{ label: 'Home', href: '/' }, { label: 'Match' }];
+const jsonLd = matchLd(new URL(Astro.url.pathname, Astro.site));
+
+const columnFields = [
+  {
+    key: 'subdistrict',
+    id: 'col-subdistrict',
+    label: 'Subdistrict / ตำบล (required)',
+    required: true,
+  },
+  { key: 'district', id: 'col-district', label: 'District / อำเภอ (optional)', required: false },
+  { key: 'province', id: 'col-province', label: 'Province / จังหวัด (optional)', required: false },
+  {
+    key: 'postalCode',
+    id: 'col-postal',
+    label: 'Postal code / รหัสไปรษณีย์ (optional)',
+    required: false,
+  },
+] as const;
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'review', label: 'Needs review' },
+  { id: 'matched', label: 'Matched' },
+  { id: 'abolished', label: 'Abolished' },
+  { id: 'unmatched', label: 'Unmatched' },
+];
+---
+
+<Base jsonLd={jsonLd} title={HUB_META.match.title} description={HUB_META.match.description}>
+  <section id="match" aria-labelledby="match-title" class="pt-10 pb-18 md:py-24">
+    <Container class="grid grid-cols-1 gap-12">
+      <div class="min-w-0">
+        <Breadcrumb trail={trail} />
+        <div class="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+          <h1 id="match-title" class="text-balance font-semibold text-title tracking-display">
+            Match
+          </h1>
+          <p class="text-slate text-sm">Runs in your browser. Nothing is uploaded.</p>
+        </div>
+        <p class="mt-4 max-w-2xl text-pretty text-slate text-xl leading-normal">
+          Upload or paste a CSV of Thai subdistrict, district and province names to attach official
+          6-digit DOPA codes, resolve ambiguous or abolished areas, and export back to Excel.
+        </p>
+        <p class="mt-3 max-w-2xl text-pretty text-slate">
+          อัปโหลดหรือวางตาราง CSV รายชื่อตำบล/แขวง อำเภอ/เขต จังหวัด เพื่อเติมรหัสกรมการปกครอง (DOPA) 6 หลัก
+          ตรวจพื้นที่ยุบเลิกพร้อมรหัสใหม่ และส่งออกเป็น CSV (UTF-8 BOM) เปิดภาษาไทยใน Excel
+          ได้ทันทีโดยไม่ส่งข้อมูลออกนอกเครื่อง
+        </p>
+        <ul class="mt-8 border-line border-t">
+          <li class="grid gap-1 border-line border-b py-3.5 text-sm md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Input / ข้อมูลเข้า</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              วางจาก Excel / Google Sheets หรืออัปโหลดไฟล์{' '}
+              <span class="text-black">.csv / .tsv</span>{' '}
+              (รองรับทั้ง UTF-8 และ Windows-874 อัตโนมัติ)
+            </span>
+          </li>
+          <li class="grid gap-1 border-line border-b py-3.5 text-sm md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Output / ข้อมูลออก</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              คงคอลัมน์เดิมครบทุกช่อง + เติมรหัส DOPA 2/4/6 หลัก ชื่อมาตรฐาน รหัสไปรษณีย์ และสถานะ (UTF-8 BOM)
+            </span>
+          </li>
+          <li class="grid gap-1 border-line border-b py-3.5 text-sm md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Abolished / พื้นที่ยุบเลิก</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              ตรวจชื่อตำบล/แขวงที่ยุบเลิกด้วย{' '}
+              <span class="text-black">@geothai/core/abolished</span>{' '}
+              พร้อมแสดงรหัสปัจจุบัน (successors) ให้เลือกแก้ได้ทันที
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="grid min-w-0 gap-8 lg:grid-cols-12">
+        <div class="grid min-w-0 content-start gap-4 lg:col-span-7">
+          <div
+            data-dropzone
+            class="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line border-dashed bg-mist px-5 py-3.5 text-sm transition-colors data-over:border-black data-over:bg-white"
+          >
+            <div class="flex min-w-0 items-center gap-2.5 text-slate">
+              <Icon name="solar:document-text-linear" class="size-5 shrink-0" aria-hidden="true" />
+              <span data-file-label class="truncate">
+                Drop a .csv / .tsv file here (UTF-8 or Windows-874)
+              </span>
+            </div>
+            <label
+              for="match-file"
+              class="inline-flex min-h-9 cursor-pointer items-center rounded-full border border-line bg-white px-4 font-medium text-black text-xs transition-colors hover:bg-mist"
+            >
+              Choose file
+            </label>
+            <input
+              id="match-file"
+              type="file"
+              accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"
+              class="sr-only"
+            >
+          </div>
+
+          <label class="grid min-w-0 gap-2" for="match-input">
+            <span class="text-slate text-sm">Or paste rows with a header</span>
+            <textarea
+              id="match-input"
+              rows="8"
+              spellcheck="false"
+              data-sample={sample}
+              placeholder={`ตำบล\tอำเภอ\tจังหวัด\tรหัสไปรษณีย์\nต.เกาะเต่า\tอ.เกาะพะงัน\tสุราษฎร์ธานี\t84360`}
+              class="thin-scrollbar w-full rounded-panel border border-line bg-white p-5 font-mono text-sm outline-none placeholder:text-slate focus:border-black"
+            >{sample}</textarea>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <Button data-action="match">Match DOPA codes</Button>
+            <Button data-action="sample" variant="quiet" size="sm">Load sample</Button>
+            <Button data-action="clear" variant="quiet" size="sm">Clear</Button>
+            <p data-input-status role="status" class="text-slate text-sm"></p>
+          </div>
+        </div>
+
+        <div
+          class="grid min-w-0 content-start gap-4 rounded-panel border border-line bg-mist p-6 lg:col-span-5"
+        >
+          <div>
+            <h2 class="font-semibold text-lg">Columns</h2>
+            <p class="mt-1 text-pretty text-slate text-sm">
+              Detected from the header row. Adjust any column to re-match immediately.
+            </p>
+          </div>
+          {columnFields.map((field) => (
+            <div class="grid gap-1.5 text-sm">
+              <span id={`${field.id}-label`} class={field.required ? 'font-medium' : 'text-slate'}>
+                {field.label}
+              </span>
+              <button
+                type="button"
+                id={field.id}
+                data-col={field.key}
+                aria-labelledby={`${field.id}-label ${field.id}`}
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="match-listbox"
+                class="group flex h-11 w-full items-center justify-between gap-2 rounded-full border border-line bg-white pr-3.5 pl-4 text-left text-sm transition-colors hover:border-black aria-expanded:border-black"
+              >
+                <span data-value class="truncate text-slate">
+                  {field.required ? 'Select column…' : 'None'}
+                </span>
+                <Icon
+                  name="solar:alt-arrow-down-linear"
+                  class="size-4 shrink-0 text-slate transition-transform group-aria-expanded:rotate-180"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div data-results class="grid min-w-0 gap-5">
+        <div class="flex min-w-0 flex-wrap items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filter match results"
+            class="no-scrollbar inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-line bg-mist p-1"
+          >
+            {filters.map((f, i) => (
+              <button
+                type="button"
+                role="tab"
+                data-filter={f.id}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                class="min-h-8 shrink-0 whitespace-nowrap rounded-full px-3 text-slate text-xs tabular-nums transition-colors hover:text-black aria-selected:bg-black aria-selected:text-white sm:min-h-9 sm:px-4 sm:text-sm"
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <Button data-action="export" size="sm" href="#" download="geothai-matched.csv">
+              <Icon name="solar:download-minimalistic-linear" class="size-4" aria-hidden="true" />
+              Export CSV (UTF-8 BOM)
+            </Button>
+            <Button data-action="copy" variant="quiet" size="sm">Copy TSV</Button>
+          </div>
+        </div>
+
+        <p data-summary role="status" class="text-slate text-sm tabular-nums"></p>
+
+        <div class="overflow-hidden rounded-panel border border-line bg-white">
+          <div class="thin-scrollbar overflow-x-auto">
+            <table class="w-full border-collapse text-left text-sm">
+              <thead class="border-line border-b bg-mist">
+                <tr>
+                  <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium text-slate">#</th>
+                  <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">Input</th>
+                  <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">Status</th>
+                  <th scope="col" class="whitespace-nowrap px-4 py-3 font-medium">
+                    DOPA code &amp; match
+                  </th>
+                </tr>
+              </thead>
+              <tbody data-tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p data-cap-note class="hidden text-slate text-xs"></p>
+      </div>
+
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 border-line border-t pt-6 text-slate text-sm"
+      >
+        <p class="text-pretty">
+          Need a province or district choropleth map? Try{' '}
+          <a href="/map/" class="text-black underline underline-offset-4">/map/</a>.{' '}
+          Need raw datasets or GIS boundaries? Browse{' '}
+          <a href="/downloads/" class="text-black underline underline-offset-4">/downloads/</a>{' '}
+          or automate in code with{' '}
+          <a href="/docs/#packages" class="text-black underline underline-offset-4">
+            @geothai/core
+          </a>
+          .
+        </p>
+      </div>
+    </Container>
+  </section>
+
+  <div
+    id="match-listbox"
+    role="listbox"
+    hidden
+    data-lenis-prevent
+    class="thin-scrollbar fixed top-(--menu-top) left-(--menu-left) z-50 max-h-72 w-max min-w-(--menu-min-w) max-w-(--menu-max-w) overflow-y-auto rounded-panel border border-line bg-white p-1.5 shadow-md"
+  ></div>
+
+  <template id="match-icon-chevron">
+    <Icon
+      name="solar:alt-arrow-down-linear"
+      class="size-4 shrink-0 text-slate transition-transform group-aria-expanded:rotate-180"
+      aria-hidden="true"
+    />
+  </template>
+
+  <template id="match-icon-check">
+    <Icon name="solar:check-linear" class="size-4 shrink-0 text-black" aria-hidden="true" />
+  </template>
+</Base>
+
+<script>
+  import { coreMatcher } from '@/lib/matcher';
+  import { createSelectMenu, type SelectOption } from '@/lib/select';
+  import {
+    applyResolution,
+    type BatchAddress,
+    type BatchRow,
+    buildExportTable,
+    type MatchStatus,
+    runBatchMatch,
+    summarizeBatch,
+  } from '@/utils/batch';
+  import {
+    type ColumnMap,
+    decodeCsvBytes,
+    guessColumns,
+    parseCsv,
+    serializeCsv,
+  } from '@/utils/csv';
+  import { num } from '@/utils/format';
+
+  type FilterId = 'all' | 'review' | 'matched' | 'abolished' | 'unmatched';
+
+  const MAX_RENDER_ROWS = 200;
+
+  const inputEl = document.getElementById('match-input') as HTMLTextAreaElement;
+  const fileInput = document.getElementById('match-file') as HTMLInputElement;
+  const dropzone = document.querySelector<HTMLElement>('[data-dropzone]');
+  const fileLabel = document.querySelector<HTMLElement>('[data-file-label]');
+  const inputStatus = document.querySelector<HTMLElement>('[data-input-status]');
+  const summaryEl = document.querySelector<HTMLElement>('[data-summary]');
+  const tbody = document.querySelector<HTMLTableSectionElement>('[data-tbody]');
+  const capNote = document.querySelector<HTMLElement>('[data-cap-note]');
+  const exportLink = document.querySelector<HTMLAnchorElement>('[data-action="export"]');
+  const copyButton = document.querySelector<HTMLButtonElement>('[data-action="copy"]');
+  const filterTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const listbox = document.getElementById('match-listbox') as HTMLDivElement;
+  const chevronTpl = document.getElementById('match-icon-chevron') as HTMLTemplateElement;
+  const checkTpl = document.getElementById('match-icon-check') as HTMLTemplateElement;
+  const selectMenu = createSelectMenu(listbox, checkTpl);
+
+  const colButtons: Record<keyof ColumnMap, HTMLButtonElement> = {
+    subdistrict: document.querySelector('[data-col="subdistrict"]') as HTMLButtonElement,
+    district: document.querySelector('[data-col="district"]') as HTMLButtonElement,
+    province: document.querySelector('[data-col="province"]') as HTMLButtonElement,
+    postalCode: document.querySelector('[data-col="postalCode"]') as HTMLButtonElement,
+  };
+
+  let headers: string[] = [];
+  let rawRows: string[][] = [];
+  let columns: ColumnMap = { subdistrict: -1, district: -1, province: -1, postalCode: -1 };
+  let results: BatchRow[] = [];
+  let activeFilter: FilterId = 'all';
+  let exportUrl: string | undefined;
+
+  const STATUS_LABEL: Record<MatchStatus, string> = {
+    matched: 'Matched',
+    resolved: 'Resolved',
+    ambiguous: 'Ambiguous',
+    abolished: 'Abolished',
+    unmatched: 'Unmatched',
+  };
+
+  const STATUS_CLASS: Record<MatchStatus, string> = {
+    matched: 'inline-flex rounded-full bg-black px-2.5 py-0.5 font-medium text-white text-xs',
+    resolved: 'inline-flex rounded-full bg-black px-2.5 py-0.5 font-medium text-white text-xs',
+    abolished:
+      'inline-flex rounded-full border border-line bg-mist px-2.5 py-0.5 font-medium text-black text-xs',
+    ambiguous:
+      'inline-flex rounded-full border border-black px-2.5 py-0.5 font-medium text-black text-xs',
+    unmatched:
+      'inline-flex rounded-full border border-line px-2.5 py-0.5 font-medium text-slate text-xs',
+  };
+
+  function columnOptions(key: keyof ColumnMap): SelectOption[] {
+    return [
+      { value: '-1', label: key === 'subdistrict' ? 'Select column…' : 'None' },
+      ...headers.map((header, index) => ({
+        value: String(index),
+        label: header || `Column ${index + 1}`,
+      })),
+    ];
+  }
+
+  function candidateOption(addr: BatchAddress): SelectOption {
+    const postal = addr.subdistrict.postal_codes.join(' ');
+    return {
+      value: addr.subdistrict.code,
+      code: addr.subdistrict.code,
+      label: `${addr.subdistrict.name_th} · ${addr.district.name_th} · ${addr.province.name_th}`,
+      detail: postal || undefined,
+    };
+  }
+
+  function renderColumnButtons() {
+    for (const key of Object.keys(colButtons) as (keyof ColumnMap)[]) {
+      const btn = colButtons[key];
+      const valueEl = btn.querySelector<HTMLElement>('[data-value]');
+      if (!valueEl) continue;
+
+      const idx = columns[key];
+      const selected = idx >= 0 && idx < headers.length;
+      const emptyText = key === 'subdistrict' ? 'Select column…' : 'None';
+      valueEl.textContent = selected ? headers[idx] || `Column ${idx + 1}` : emptyText;
+      valueEl.className = selected ? 'truncate text-black' : 'truncate text-slate';
+    }
+  }
+
+  function matchesFilter(row: BatchRow, filter: FilterId): boolean {
+    if (filter === 'all') return true;
+    if (filter === 'review') {
+      return (
+        row.status === 'ambiguous' ||
+        row.status === 'unmatched' ||
+        (row.status === 'abolished' && !row.selected)
+      );
+    }
+    if (filter === 'matched') return row.status === 'matched' || row.status === 'resolved';
+    return row.status === filter;
+  }
+
+  function updateExport() {
+    if (!exportLink) return;
+    if (exportUrl) URL.revokeObjectURL(exportUrl);
+
+    if (!headers.length || !results.length) {
+      exportLink.href = '#';
+      exportUrl = undefined;
+      return;
+    }
+
+    const table = buildExportTable(headers, results);
+    const csv = serializeCsv(table.headers, table.rows, { delimiter: ',', bom: true });
+    exportUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    exportLink.href = exportUrl;
+  }
+
+  function renderResults() {
+    if (!tbody || !summaryEl) return;
+    selectMenu.close(false);
+
+    const summary = summarizeBatch(results);
+    const filterCounts: Record<FilterId, number> = {
+      all: summary.total,
+      review: summary.needsReview,
+      matched: summary.matched + summary.resolved,
+      abolished: summary.abolished,
+      unmatched: summary.unmatched,
+    };
+    const baseLabels: Record<FilterId, string> = {
+      all: 'All',
+      review: 'Needs review',
+      matched: 'Matched',
+      abolished: 'Abolished',
+      unmatched: 'Unmatched',
+    };
+
+    for (const tab of filterTabs) {
+      const id = tab.dataset.filter as FilterId;
+      const selected = id === activeFilter;
+      tab.textContent = `${baseLabels[id]} (${num(filterCounts[id])})`;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+
+    if (!results.length) {
+      summaryEl.textContent = 'Paste or upload a CSV with a header row to match DOPA codes.';
+      tbody.replaceChildren();
+      capNote?.classList.add('hidden');
+      updateExport();
+      return;
+    }
+
+    const unresolvedAbolished = results.filter(
+      (r) => r.status === 'abolished' && !r.selected,
+    ).length;
+    const ready = summary.matched + summary.resolved + (summary.abolished - unresolvedAbolished);
+    summaryEl.textContent = `${num(ready)} of ${num(summary.total)} rows have a DOPA code · ${num(summary.needsReview)} need review`;
+
+    const filtered = results.filter((row) => matchesFilter(row, activeFilter));
+    const visible = filtered.slice(0, MAX_RENDER_ROWS);
+
+    if (capNote) {
+      if (filtered.length > MAX_RENDER_ROWS) {
+        capNote.textContent = `Showing first ${num(MAX_RENDER_ROWS)} of ${num(filtered.length)} rows. Filter to "Needs review" to resolve issues — Export includes all ${num(results.length)} rows.`;
+        capNote.classList.remove('hidden');
+      } else {
+        capNote.classList.add('hidden');
+      }
+    }
+
+    if (!visible.length) {
+      const emptyRow = document.createElement('tr');
+      const emptyCell = document.createElement('td');
+      emptyCell.colSpan = 4;
+      emptyCell.className = 'px-4 py-8 text-center text-slate';
+      emptyCell.textContent = 'No rows in this filter.';
+      emptyRow.append(emptyCell);
+      tbody.replaceChildren(emptyRow);
+      updateExport();
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    for (const row of visible) {
+      const tr = document.createElement('tr');
+      tr.className = 'border-line border-b last:border-b-0';
+
+      const idxTd = document.createElement('td');
+      idxTd.className = 'whitespace-nowrap px-4 py-3 align-top text-slate tabular-nums';
+      idxTd.textContent = String(row.index + 1);
+
+      const inputTd = document.createElement('td');
+      inputTd.className = 'min-w-44 px-4 py-3 align-top';
+      const primary = document.createElement('div');
+      primary.className = 'font-medium text-black';
+      primary.textContent = row.query.subdistrict || '—';
+      const context = [row.query.district, row.query.province, row.query.postalCode].filter(
+        Boolean,
+      );
+      inputTd.append(primary);
+      if (context.length) {
+        const sub = document.createElement('div');
+        sub.className = 'mt-0.5 text-slate text-xs';
+        sub.textContent = context.join(' · ');
+        inputTd.append(sub);
+      }
+
+      const statusTd = document.createElement('td');
+      statusTd.className = 'whitespace-nowrap px-4 py-3 align-top';
+      const badge = document.createElement('span');
+      badge.className = STATUS_CLASS[row.status];
+      badge.textContent = STATUS_LABEL[row.status];
+      statusTd.append(badge);
+
+      const matchTd = document.createElement('td');
+      matchTd.className = 'min-w-64 px-4 py-3 align-top';
+
+      if (row.status === 'matched' && row.selected) {
+        const codeLine = document.createElement('div');
+        codeLine.className = 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5';
+        const codeSpan = document.createElement('span');
+        codeSpan.className = 'font-medium font-mono text-black tabular-nums';
+        codeSpan.textContent = row.selected.subdistrict.code;
+        const placeSpan = document.createElement('span');
+        placeSpan.className = 'text-slate';
+        placeSpan.textContent = `${row.selected.subdistrict.name_th} · ${row.selected.district.name_th} · ${row.selected.province.name_th}`;
+        codeLine.append(codeSpan, placeSpan);
+        matchTd.append(codeLine);
+
+        if (row.selected.subdistrict.postal_codes.length) {
+          const postalLine = document.createElement('div');
+          postalLine.className = 'mt-0.5 font-mono text-slate text-xs tabular-nums';
+          postalLine.textContent = row.selected.subdistrict.postal_codes.join(' ');
+          matchTd.append(postalLine);
+        }
+      } else if (row.candidates.length > 0) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.resolve = String(row.index);
+        btn.setAttribute('aria-label', `Select DOPA match for row ${row.index + 1}`);
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', 'match-listbox');
+        btn.className =
+          'group inline-flex h-9 max-w-full items-center justify-between gap-2.5 rounded-full border border-line bg-white pr-3 pl-3.5 text-left text-xs transition-colors hover:border-black aria-expanded:border-black sm:text-sm';
+
+        const labelWrap = document.createElement('span');
+        labelWrap.className = 'flex min-w-0 items-baseline gap-2 truncate';
+
+        if (row.selected) {
+          const codeEl = document.createElement('span');
+          codeEl.className = 'shrink-0 font-medium font-mono text-black tabular-nums';
+          codeEl.textContent = row.selected.subdistrict.code;
+          const placeEl = document.createElement('span');
+          placeEl.className = 'truncate text-black';
+          placeEl.textContent = `${row.selected.subdistrict.name_th} · ${row.selected.district.name_th} · ${row.selected.province.name_th}`;
+          labelWrap.append(codeEl, placeEl);
+        } else {
+          const ph = document.createElement('span');
+          ph.className = 'truncate text-slate';
+          ph.textContent = 'Choose matching subdistrict…';
+          labelWrap.append(ph);
+        }
+
+        btn.append(labelWrap, chevronTpl.content.cloneNode(true));
+
+        const options: SelectOption[] = [
+          { value: '', label: 'Unresolved (leave blank)' },
+          ...row.candidates.map(candidateOption),
+        ];
+
+        btn.addEventListener('click', () => {
+          selectMenu.open(btn, options, row.selected?.subdistrict.code ?? '', (value) => {
+            results = applyResolution(results, row.index, value, coreMatcher);
+            renderResults();
+          });
+        });
+
+        matchTd.append(btn);
+      } else {
+        const dash = document.createElement('span');
+        dash.className = 'text-slate';
+        dash.textContent = '—';
+        matchTd.append(dash);
+      }
+
+      if (row.note) {
+        const note = document.createElement('p');
+        note.className = 'mt-1.5 text-slate text-xs';
+        note.textContent = row.note;
+        matchTd.append(note);
+      }
+
+      tr.append(idxTd, inputTd, statusTd, matchTd);
+      fragment.append(tr);
+    }
+
+    tbody.replaceChildren(fragment);
+    updateExport();
+  }
+
+  function runMatch() {
+    if (!rawRows.length) {
+      results = [];
+      renderResults();
+      return;
+    }
+    if (columns.subdistrict < 0) {
+      if (inputStatus) inputStatus.textContent = 'Select a subdistrict column to match.';
+      results = [];
+      renderResults();
+      return;
+    }
+    if (inputStatus) inputStatus.textContent = '';
+    results = runBatchMatch(rawRows, columns, coreMatcher);
+    renderResults();
+  }
+
+  function loadText(text: string, sourceNote = '') {
+    const parsed = parseCsv(text);
+    headers = parsed.headers;
+    rawRows = parsed.rows;
+    columns = guessColumns(headers);
+    renderColumnButtons();
+
+    if (inputStatus) {
+      inputStatus.textContent = sourceNote;
+    }
+
+    runMatch();
+  }
+
+  async function loadFile(file: File) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const { text, encoding } = decodeCsvBytes(bytes);
+    inputEl.value = text;
+
+    const note =
+      encoding === 'windows-874'
+        ? `Loaded ${file.name} (decoded as Windows-874)`
+        : `Loaded ${file.name}`;
+    if (fileLabel) fileLabel.textContent = file.name;
+    loadText(text, note);
+  }
+
+  for (const key of Object.keys(colButtons) as (keyof ColumnMap)[]) {
+    const btn = colButtons[key];
+    btn.addEventListener('click', () => {
+      selectMenu.open(btn, columnOptions(key), String(columns[key]), (value) => {
+        columns = { ...columns, [key]: Number(value) };
+        renderColumnButtons();
+        runMatch();
+      });
+    });
+  }
+
+  for (const [i, tab] of filterTabs.entries()) {
+    const activate = (next: HTMLButtonElement, focus = false) => {
+      activeFilter = (next.dataset.filter as FilterId) ?? 'all';
+      renderResults();
+      if (focus) next.focus();
+      const list = next.parentElement;
+      if (list && list.scrollWidth > list.clientWidth) {
+        list.scrollTo({
+          left: next.offsetLeft - (list.clientWidth - next.clientWidth) / 2,
+          behavior: 'smooth',
+        });
+      }
+    };
+
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (e) => {
+      const target = {
+        ArrowRight: i + 1,
+        ArrowLeft: i - 1,
+        Home: 0,
+        End: filterTabs.length - 1,
+      }[e.key];
+      if (target === undefined) return;
+      const next = filterTabs[(target + filterTabs.length) % filterTabs.length];
+      if (!next) return;
+      e.preventDefault();
+      activate(next, true);
+    });
+  }
+
+  document.querySelector('[data-action="match"]')?.addEventListener('click', () => {
+    loadText(inputEl.value);
+  });
+
+  document.querySelector('[data-action="sample"]')?.addEventListener('click', () => {
+    inputEl.value = inputEl.dataset.sample ?? '';
+    if (fileLabel) fileLabel.textContent = 'Drop a .csv / .tsv file here (UTF-8 or Windows-874)';
+    activeFilter = 'all';
+    loadText(inputEl.value);
+  });
+
+  document.querySelector('[data-action="clear"]')?.addEventListener('click', () => {
+    inputEl.value = '';
+    fileInput.value = '';
+    if (fileLabel) fileLabel.textContent = 'Drop a .csv / .tsv file here (UTF-8 or Windows-874)';
+    activeFilter = 'all';
+    loadText('');
+  });
+
+  copyButton?.addEventListener('click', async () => {
+    if (!headers.length || !results.length) return;
+    const table = buildExportTable(headers, results);
+    const tsv = serializeCsv(table.headers, table.rows, { delimiter: '\t', bom: false });
+    await navigator.clipboard.writeText(tsv);
+    const original = copyButton.textContent;
+    copyButton.textContent = 'Copied TSV';
+    window.setTimeout(() => {
+      copyButton.textContent = original;
+    }, 1800);
+  });
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (file) void loadFile(file);
+  });
+
+  if (dropzone) {
+    for (const ev of ['dragenter', 'dragover']) {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.toggleAttribute('data-over', true);
+      });
+    }
+    for (const ev of ['dragleave', 'drop']) {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.toggleAttribute('data-over', false);
+      });
+    }
+    dropzone.addEventListener('drop', (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) void loadFile(file);
+    });
+  }
+
+  loadText(inputEl.value);
+</script>

@@ -142,6 +142,10 @@ const jsonLd = mapLd(new URL(Astro.url.pathname, Astro.site));
               >How</a
             >
           </p>
+          <p class="text-slate text-sm">
+            Need 6-digit subdistrict DOPA codes, multi-column CSV files or abolished areas? Use{' '}
+            <a href="/match/" class="text-black underline underline-offset-4">Match CSV</a>.
+          </p>
           <div hidden></div>
         </div>
       </div>
@@ -267,7 +271,7 @@ const jsonLd = mapLd(new URL(Astro.url.pathname, Astro.site));
         return li;
       }),
     );
-    const csv = new Blob([toCsv(rows, found)], { type: 'text/csv' });
+    const csv = new Blob(['\uFEFF', toCsv(rows, found)], { type: 'text/csv;charset=utf-8' });
     (document.querySelector('[data-action="csv"]') as HTMLAnchorElement).href =
       URL.createObjectURL(csv);
     const base = frame.dataset.datawrapper ?? '';

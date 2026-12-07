@@ -253,3 +253,15 @@ export const mapLd = (page: URL) =>
     }),
     breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Map' }], page),
   );
+
+export const matchLd = (page: URL) =>
+  graph(
+    webApplication({
+      name: 'GeoThai Match',
+      alternateName: 'เติมรหัสตำบล อำเภอ จังหวัด (DOPA) จากไฟล์ CSV (GeoThai Match)',
+      description:
+        'Upload or paste a CSV table of Thai subdistrict, district and province names to attach official 6-digit DOPA codes, resolve ambiguous or abolished areas, and export UTF-8 BOM CSV entirely in the browser.',
+      url: page.href,
+    }),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Match' }], page),
+  );
