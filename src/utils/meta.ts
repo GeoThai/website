@@ -19,6 +19,16 @@ export const HUB_META = {
     description:
       'ประวัติการอัปเดตชุดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ และพื้นที่ยุบเลิกของไทย (GeoThai/data) เรียงจากรุ่นล่าสุดพร้อมเหตุผล',
   },
+  docs: {
+    title: 'Docs: JSON, CSV, @geothai/core & รหัส DOPA · GeoThai',
+    description:
+      'คู่มือชุดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย (DOPA) ดาวน์โหลด JSON/CSV เปิดใน Excel, แพ็กเกจ @geothai/core, Python geothai และขอบเขต GeoJSON',
+  },
+  map: {
+    title: 'Thailand Choropleth Map & ทำแผนที่จังหวัดจากตาราง · GeoThai',
+    description:
+      'วางตารางชื่อจังหวัดหรืออำเภอไทยเพื่อสร้างแผนที่สี (Choropleth) และส่งออก CSV พร้อมรหัส DOPA, SVG หรือใช้กับ Datawrapper ทำงานในเบราว์เซอร์ทั้งหมด',
+  },
 };
 
 const DESCRIPTION_LIMIT = 155;

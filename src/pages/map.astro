@@ -4,6 +4,8 @@ import { provinces, provincesSmall, render, toSvg } from '@geothai/maps';
 import Button from '@/components/ui/button.astro';
 import Container from '@/components/ui/container.astro';
 import Base from '@/layouts/base.astro';
+import { mapLd } from '@/lib/data';
+import { HUB_META } from '@/utils/meta';
 import { areaSlug } from '@/utils/slug';
 
 const provinceList = provinces.shapes.map((s) => ({
@@ -30,12 +32,10 @@ const sample = [
   'จ.สุราษฎร์ธานี\t180',
   'ภูเก็ต\t150',
 ].join('\n');
+const jsonLd = mapLd(new URL(Astro.url.pathname, Astro.site));
 ---
 
-<Base
-  title="Draw a map from your table · GeoThai"
-  description="Paste a table of Thai province names and numbers, and get a map on official codes. Nothing leaves your browser."
->
+<Base jsonLd={jsonLd} title={HUB_META.map.title} description={HUB_META.map.description}>
   <section id="map" class="pt-10 pb-18 md:py-24">
     <Container class="grid grid-cols-1 gap-14">
       <div>
@@ -43,9 +43,13 @@ const sample = [
           <h1 id="map-title" class="text-title font-semibold tracking-display text-balance">Map</h1>
           <p class="text-sm text-slate">Runs in your browser. Nothing is uploaded.</p>
         </div>
-        <p class="mt-3 max-w-2xl text-xl text-slate text-pretty">
+        <p class="mt-3 max-w-2xl text-pretty text-slate text-xl">
           Paste a table of province names and numbers, the way your spreadsheet holds them. GeoThai
           turns the names into official codes and draws the map.
+        </p>
+        <p class="mt-3 max-w-2xl text-pretty text-slate">
+          วางตารางชื่อจังหวัดหรืออำเภอภาษาไทยและอังกฤษเพื่อจับคู่รหัสกรมการปกครอง (DOPA) แล้วส่งออกเป็น Codes CSV,
+          SVG หรือ Datawrapper TopoJSON ได้ทันทีในเบราว์เซอร์โดยไม่ส่งข้อมูลออกนอกเครื่อง
         </p>
       </div>
 

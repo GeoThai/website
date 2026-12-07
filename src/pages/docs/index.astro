@@ -6,9 +6,11 @@ import InstallTabs from '@/components/ui/install-tabs.astro';
 import RecordBlock from '@/components/ui/record-block.astro';
 import Base from '@/layouts/base.astro';
 import {
+  BOUNDARIES_URL,
+  boundariesDownloadUrl,
   CDN_URL,
   DATA_VERSION,
-  datasetLd,
+  docsLd,
   downloadUrl,
   loadData,
   REPO_URL,
@@ -16,7 +18,7 @@ import {
   startPlace,
 } from '@/lib/data';
 import { count, num } from '@/utils/format';
-import { graph } from '@/utils/schema';
+import { HUB_META } from '@/utils/meta';
 
 const { districts, subdistricts, datapackage, byPostal } = await loadData();
 const { province: startProvince, district: startDistrict, subdistrict } = await startPlace();
@@ -53,6 +55,33 @@ const files = [
     path: 'datapackage.json',
     what: 'Field types, sources, license and row counts',
     rows: undefined,
+  },
+];
+
+const boundariesFiles = [
+  {
+    name: 'provinces.geojson',
+    what: 'Province polygons keyed by 2-digit DOPA code',
+    count: '77',
+    href: boundariesDownloadUrl('provinces.geojson'),
+  },
+  {
+    name: 'districts.geojson',
+    what: 'District polygons keyed by 4-digit DOPA code',
+    count: '928',
+    href: boundariesDownloadUrl('districts.geojson'),
+  },
+  {
+    name: 'subdistricts.geojson',
+    what: 'Subdistrict polygons keyed by 6-digit DOPA code',
+    count: '7,425 shapes',
+    href: boundariesDownloadUrl('subdistricts.geojson'),
+  },
+  {
+    name: 'boundaries.topojson',
+    what: 'Shared-arc TopoJSON with all 3 levels',
+    count: 'All 3 levels',
+    href: boundariesDownloadUrl('boundaries.topojson'),
   },
 ];
 
@@ -160,14 +189,10 @@ const nav = [
   { id: 'usage', label: 'Usage' },
   { id: 'versions', label: 'Versions' },
 ];
-const jsonLd = graph(await datasetLd());
+const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
 ---
 
-<Base
-  jsonLd={jsonLd}
-  title="Docs · GeoThai"
-  description="Files, formats, usage and versions of the GeoThai data for Thailand's provinces, districts, subdistricts and postal codes."
->
+<Base jsonLd={jsonLd} title={HUB_META.docs.title} description={HUB_META.docs.description}>
   <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-20 md:py-24">
     <aside class="md:col-span-1">
       <nav aria-label="Docs" class="md:sticky md:top-24">
@@ -199,7 +224,51 @@ const jsonLd = graph(await datasetLd());
           </a>
           .
         </p>
-        <ul class="mt-10 border-t border-line">
+        <ul class="mt-8 border-line border-t">
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Coverage / ครอบคลุม</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              {num(datapackage.counts.provinces ?? 77)}{' '}จังหวัด (provinces),{' '}
+              {num(datapackage.counts.districts ?? 928)}{' '}อำเภอ/เขต (districts),{' '}
+              {num(datapackage.counts.subdistricts ?? 7436)}{' '}ตำบล/แขวง (subdistricts),{' '}
+              {num(byPostal.size)}{' '}รหัสไปรษณีย์ (postal codes),{' '}
+              {num(datapackage.counts.abolished ?? 1583)}{' '}พื้นที่ยุบเลิก (abolished, with successors)
+              — รหัสกรมการปกครอง (DOPA codes), ตรวจไขว้ 7 แหล่ง
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Packages / แพ็กเกจ</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              JavaScript/TypeScript{' '}
+              <span class="text-black">@geothai/core</span>{' '}
+              (แทนชื่อเดิม{' '}
+              <span class="text-black">geothai</span>{' '}
+              บน npm), Python{' '}
+              <span class="text-black">geothai</span>{' '}
+              (PyPI), SVG maps{' '}
+              <span class="text-black">@geothai/maps</span>
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Spreadsheets / Excel</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              CSV ทุกไฟล์เป็น UTF-8 with BOM เปิดภาษาไทยใน Excel ได้ทันทีไม่เพี้ยน
+            </span>
+          </li>
+          <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+            <span class="font-medium md:col-span-3">Licenses / ใบอนุญาต</span>
+            <span class="text-pretty text-slate md:col-span-9">
+              <a href={REPO_URL} class="text-black underline underline-offset-4">GeoThai/data</a>
+              {' '}
+              ใช้ CC BY 4.0,{' '}
+              <a href={BOUNDARIES_URL} class="text-black underline underline-offset-4">
+                GeoThai/boundaries
+              </a>{' '}
+              ใช้ CC BY 3.0 IGO (OCHA COD-AB / กรมแผนที่ทหาร)
+            </span>
+          </li>
+        </ul>
+        <ul class="mt-10 border-line border-t">
           {files.map((f) => (
             <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
               <span class="font-medium md:col-span-5">{f.path}</span>
@@ -210,6 +279,39 @@ const jsonLd = graph(await datasetLd());
             </li>
           ))}
         </ul>
+        <div data-item class="mt-10 grid gap-4">
+          <h3 class="font-medium text-lg">Boundaries (GeoJSON &amp; TopoJSON)</h3>
+          <p class="max-w-2xl text-pretty text-slate">
+            Boundary polygons from{' '}
+            <a href={BOUNDARIES_URL} class="text-black underline underline-offset-4">
+              GeoThai/boundaries
+            </a>
+            , licensed under{' '}
+            <span class="text-black">CC BY 3.0 IGO</span>{' '}
+            (separate from GeoThai/data). For Datawrapper base maps, see{' '}
+            <a
+              href={`${BOUNDARIES_URL}#datawrapper`}
+              class="text-black underline underline-offset-4"
+            >
+              Datawrapper TopoJSON
+            </a>
+            .
+          </p>
+          <ul class="border-line border-t">
+            {boundariesFiles.map((f) => (
+              <li class="border-line border-b">
+                <a
+                  href={f.href}
+                  class="grid gap-1 rounded-panel px-3 py-4 transition-colors hover:bg-mist md:grid-cols-12 md:gap-6"
+                >
+                  <span class="font-medium md:col-span-5">{f.name}</span>
+                  <span class="text-slate md:col-span-5">{f.what}</span>
+                  <span class="text-slate tabular-nums md:col-span-2 md:text-right">{f.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section id="formats" data-doc aria-labelledby="formats-title">
@@ -357,6 +459,11 @@ const jsonLd = graph(await datasetLd());
               Download the CSV files and open them in Excel, Google Sheets or Numbers. Each file
               starts with a UTF-8 byte order mark, so Excel shows the Thai names without any import
               settings.
+            </p>
+            <p class="max-w-2xl text-slate">
+              ไฟล์ CSV ทุกไฟล์เข้ารหัส UTF-8 with BOM ทำให้เปิดชื่อจังหวัด อำเภอ และตำบลภาษาไทยใน Excel
+              ได้ทันทีโดยไม่เพี้ยน (หรือหากนำเข้าเอง ให้เลือก{' '}
+              <span class="text-black">Data → From Text/CSV → 65001: Unicode (UTF-8)</span>)
             </p>
             <div class="flex flex-wrap gap-3">
               <Button href={downloadUrl('csv')} variant="quiet" size="sm">geothai-csv.zip</Button>

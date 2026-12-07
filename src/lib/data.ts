@@ -1,4 +1,11 @@
-import { dataset } from '@/utils/schema';
+import {
+  breadcrumbs,
+  dataset,
+  graph,
+  softwareSourceCode,
+  techArticle,
+  webApplication,
+} from '@/utils/schema';
 
 export type Province = { code: string; name_th: string; name_en: string };
 export type District = Province & { province_code: string };
@@ -14,11 +21,14 @@ export const DATA_VERSION = import.meta.env.DATA_VERSION;
 export const SITE_URL = import.meta.env.SITE;
 export const ORG_URL = 'https://github.com/GeoThai';
 export const REPO_URL = `${ORG_URL}/data`;
+export const BOUNDARIES_URL = `${ORG_URL}/boundaries`;
 /** jsDelivr serves every file of the pinned release. */
 export const CDN_URL = `https://cdn.jsdelivr.net/gh/GeoThai/data@${DATA_VERSION}`;
 export const releaseUrl = (version: string = DATA_VERSION) => `${REPO_URL}/releases/tag/${version}`;
 export const downloadUrl = (kind: 'json' | 'csv', version: string = DATA_VERSION) =>
   `${REPO_URL}/releases/download/${version}/geothai-${kind}.zip`;
+export const boundariesDownloadUrl = (file: string) =>
+  `${BOUNDARIES_URL}/releases/latest/download/${file}`;
 
 async function raw(path: string) {
   const url = `https://raw.githubusercontent.com/GeoThai/data/${DATA_VERSION}/${path}`;
@@ -105,11 +115,70 @@ export async function startPlace() {
 
 export const loadChangelog = async () => (await raw('CHANGELOG.md')).text();
 
+const DATASET_KEYWORDS = [
+  'Thailand',
+  'provinces',
+  'districts',
+  'subdistricts',
+  'postal codes',
+  'DOPA',
+  'open data',
+  'จังหวัด',
+  'อำเภอ',
+  'ตำบล',
+  'รหัสไปรษณีย์',
+  'กรมการปกครอง',
+  'CSV',
+  'JSON',
+  'GeoJSON',
+  'TopoJSON',
+];
+
+const MIT_LICENSE = 'https://opensource.org/licenses/MIT';
+const CC_BY_4_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
+const CC_BY_3_IGO_LICENSE = 'https://creativecommons.org/licenses/by/3.0/igo/';
+
 /** schema.org Dataset for the pinned release, built from its datapackage.json. */
 export async function datasetLd() {
   const { datapackage } = await loadData();
+
+  const boundaries = dataset({
+    name: 'GeoThai/boundaries',
+    alternateName: 'ขอบเขตจังหวัด อำเภอ ตำบล ประเทศไทย GeoJSON และ TopoJSON (GeoThai)',
+    description:
+      'Administrative boundary polygons for Thailand provinces, districts and subdistricts keyed by DOPA codes, in GeoJSON and TopoJSON.',
+    url: BOUNDARIES_URL,
+    version: datapackage.version,
+    created: datapackage.created,
+    // Separate from GeoThai/data CC BY 4.0 because COD-AB is licensed CC BY 3.0 IGO.
+    license: CC_BY_3_IGO_LICENSE,
+    repo: BOUNDARIES_URL,
+    org: ORG_URL,
+    keywords: [
+      'Thailand',
+      'GeoJSON',
+      'TopoJSON',
+      'boundaries',
+      'provinces',
+      'districts',
+      'subdistricts',
+      'DOPA',
+      'ขอบเขตจังหวัด',
+      'ขอบเขตอำเภอ',
+      'ขอบเขตตำบล',
+    ],
+    downloads: [
+      { format: 'application/geo+json', url: boundariesDownloadUrl('provinces.geojson') },
+      { format: 'application/geo+json', url: boundariesDownloadUrl('districts.geojson') },
+      { format: 'application/geo+json', url: boundariesDownloadUrl('subdistricts.geojson') },
+      { format: 'application/topo+json', url: boundariesDownloadUrl('boundaries.topojson') },
+    ],
+    sources: ['https://data.humdata.org/dataset/cod-ab-tha'],
+  });
+
   return dataset({
     name: datapackage.title,
+    alternateName: 'ข้อมูลจังหวัด อำเภอ ตำบล และรหัสไปรษณีย์ ประเทศไทย (GeoThai)',
     description: datapackage.description,
     url: new URL('/', SITE_URL).href,
     version: datapackage.version,
@@ -117,10 +186,70 @@ export async function datasetLd() {
     license: datapackage.licenses[0]?.path ?? '',
     repo: REPO_URL,
     org: ORG_URL,
+    keywords: DATASET_KEYWORDS,
     downloads: [
       { format: 'application/zip', url: downloadUrl('json') },
       { format: 'application/zip', url: downloadUrl('csv') },
+      { format: 'text/csv', url: `${CDN_URL}/csv/subdistricts.csv` },
+      { format: 'application/json', url: `${CDN_URL}/json/tree.json` },
     ],
     sources: datapackage.sources.map((s) => s.path),
+    hasPart: [boundaries],
   });
 }
+
+export async function docsLd(page: URL) {
+  const { datapackage } = await loadData();
+
+  return graph(
+    techArticle({
+      headline: 'Docs: JSON, CSV, @geothai/core & DOPA codes',
+      alternativeHeadline: 'คู่มือชุดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย (DOPA) และแพ็กเกจ GeoThai',
+      description:
+        'Files, formats, DOPA codes, JavaScript and Python packages, Excel-ready UTF-8 BOM CSV downloads, and GeoJSON/TopoJSON boundaries for Thailand.',
+      url: page.href,
+      dateModified: datapackage.created,
+      org: ORG_URL,
+    }),
+    softwareSourceCode({
+      name: '@geothai/core',
+      description:
+        'Thailand provinces, districts, subdistricts and postal codes for JavaScript and TypeScript with DOPA code lookup, search and address matching.',
+      codeRepository: `${ORG_URL}/npm-packages`,
+      programmingLanguage: ['TypeScript', 'JavaScript'],
+      url: 'https://www.npmjs.com/package/@geothai/core',
+      license: [MIT_LICENSE, CC_BY_4_LICENSE],
+    }),
+    softwareSourceCode({
+      name: 'geothai',
+      description:
+        'Thailand provinces, districts, subdistricts and postal codes for Python with DOPA code lookup, search and address matching.',
+      codeRepository: `${ORG_URL}/python-library`,
+      programmingLanguage: 'Python',
+      url: 'https://pypi.org/project/geothai/',
+      license: [MIT_LICENSE, CC_BY_4_LICENSE],
+    }),
+    softwareSourceCode({
+      name: '@geothai/maps',
+      description:
+        'Projected SVG choropleth maps for Thailand provinces, districts and subdistricts keyed by DOPA codes.',
+      codeRepository: `${ORG_URL}/maps`,
+      programmingLanguage: ['TypeScript', 'JavaScript'],
+      url: 'https://www.npmjs.com/package/@geothai/maps',
+      license: [MIT_LICENSE, CC_BY_3_IGO_LICENSE],
+    }),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Docs' }], page),
+  );
+}
+
+export const mapLd = (page: URL) =>
+  graph(
+    webApplication({
+      name: 'GeoThai Map',
+      alternateName: 'ทำแผนที่จังหวัดและอำเภอไทยจากตาราง (GeoThai Map)',
+      description:
+        'Paste a table of Thai province or district names and numbers to match official DOPA codes, draw a choropleth map, and export Codes CSV, SVG, or Datawrapper TopoJSON entirely in the browser.',
+      url: page.href,
+    }),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Map' }], page),
+  );

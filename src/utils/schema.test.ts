@@ -1,6 +1,14 @@
 import { expect, test } from 'bun:test';
 
-import { administrativeArea, breadcrumbs, graph } from './schema';
+import {
+  administrativeArea,
+  breadcrumbs,
+  dataset,
+  graph,
+  softwareSourceCode,
+  techArticle,
+  webApplication,
+} from './schema';
 
 const page = new URL('https://geothai.fasu.dev/84-surat-thani/8405-ko-pha-ngan/');
 
@@ -40,5 +48,139 @@ test('graph adds the context once', () => {
   expect(graph({ '@type': 'Thing' })).toEqual({
     '@context': 'https://schema.org',
     '@graph': [{ '@type': 'Thing' }],
+  });
+});
+
+test('dataset supports optional alternateName, custom keywords, and hasPart', () => {
+  const base = {
+    name: 'GeoThai',
+    description: 'Thailand administrative divisions',
+    url: 'https://geothai.fasu.dev/',
+    version: '2026-01-01',
+    created: '2026-01-01',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    repo: 'https://github.com/GeoThai/data',
+    org: 'https://github.com/GeoThai',
+    downloads: [{ format: 'application/zip', url: 'https://example.com/data.zip' }],
+    sources: ['https://example.com/source'],
+  };
+
+  const minimal = dataset(base);
+  expect(minimal).not.toHaveProperty('alternateName');
+  expect(minimal).not.toHaveProperty('hasPart');
+  expect(minimal.keywords).toEqual([
+    'Thailand',
+    'provinces',
+    'districts',
+    'subdistricts',
+    'postal codes',
+    'open data',
+  ]);
+
+  const part = dataset({
+    ...base,
+    name: 'GeoThai/boundaries',
+    license: 'https://creativecommons.org/licenses/by/3.0/igo/',
+  });
+
+  const enriched = dataset({
+    ...base,
+    alternateName: 'ข้อมูลจังหวัด ประเทศไทย',
+    keywords: ['Thailand', 'จังหวัด'],
+    hasPart: [part],
+  });
+  expect(enriched.alternateName).toBe('ข้อมูลจังหวัด ประเทศไทย');
+  expect(enriched.keywords).toEqual(['Thailand', 'จังหวัด']);
+  expect(enriched.hasPart).toEqual([part]);
+});
+
+test('webApplication returns a free browser-based UtilitiesApplication', () => {
+  const app = webApplication({
+    name: 'GeoThai Map',
+    alternateName: 'ทำแผนที่จังหวัดไทย',
+    description: 'Draw a choropleth map from a table.',
+    url: 'https://geothai.fasu.dev/map/',
+  });
+
+  expect(app).toEqual({
+    '@type': 'WebApplication',
+    name: 'GeoThai Map',
+    alternateName: 'ทำแผนที่จังหวัดไทย',
+    description: 'Draw a choropleth map from a table.',
+    url: 'https://geothai.fasu.dev/map/',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    inLanguage: ['en', 'th'],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  });
+
+  expect(
+    webApplication({
+      name: 'GeoThai Map',
+      description: 'Draw a choropleth map from a table.',
+      url: 'https://geothai.fasu.dev/map/',
+    }),
+  ).not.toHaveProperty('alternateName');
+});
+
+test('techArticle returns a bilingual TechArticle with organization author', () => {
+  const article = techArticle({
+    headline: 'GeoThai Docs',
+    alternativeHeadline: 'คู่มือชุดข้อมูล GeoThai',
+    description: 'Documentation for GeoThai.',
+    url: 'https://geothai.fasu.dev/docs/',
+    dateModified: '2026-01-01',
+    org: 'https://github.com/GeoThai',
+  });
+
+  expect(article).toEqual({
+    '@type': 'TechArticle',
+    headline: 'GeoThai Docs',
+    alternativeHeadline: 'คู่มือชุดข้อมูล GeoThai',
+    description: 'Documentation for GeoThai.',
+    url: 'https://geothai.fasu.dev/docs/',
+    mainEntityOfPage: 'https://geothai.fasu.dev/docs/',
+    inLanguage: ['en', 'th'],
+    dateModified: '2026-01-01',
+    author: { '@type': 'Organization', name: 'GeoThai', url: 'https://github.com/GeoThai' },
+  });
+
+  expect(
+    techArticle({
+      headline: 'GeoThai Docs',
+      description: 'Documentation for GeoThai.',
+      url: 'https://geothai.fasu.dev/docs/',
+      dateModified: '2026-01-01',
+      org: 'https://github.com/GeoThai',
+    }),
+  ).not.toHaveProperty('alternativeHeadline');
+});
+
+test('softwareSourceCode returns a SoftwareSourceCode entry', () => {
+  const pkg = softwareSourceCode({
+    name: '@geothai/core',
+    description: 'Thailand administrative divisions for JavaScript and TypeScript.',
+    codeRepository: 'https://github.com/GeoThai/npm-packages',
+    programmingLanguage: ['TypeScript', 'JavaScript'],
+    url: 'https://www.npmjs.com/package/@geothai/core',
+    license: [
+      'https://opensource.org/licenses/MIT',
+      'https://creativecommons.org/licenses/by/4.0/',
+    ],
+  });
+
+  expect(pkg).toEqual({
+    '@type': 'SoftwareSourceCode',
+    name: '@geothai/core',
+    description: 'Thailand administrative divisions for JavaScript and TypeScript.',
+    codeRepository: 'https://github.com/GeoThai/npm-packages',
+    programmingLanguage: ['TypeScript', 'JavaScript'],
+    url: 'https://www.npmjs.com/package/@geothai/core',
+    license: [
+      'https://opensource.org/licenses/MIT',
+      'https://creativecommons.org/licenses/by/4.0/',
+    ],
   });
 });
