@@ -112,7 +112,7 @@ export function createSelectMenu(menu: HTMLDivElement, checkTemplate: HTMLTempla
       }
 
       const labelEl = document.createElement('span');
-      labelEl.className = isSelected ? 'text-black' : 'text-black';
+      labelEl.className = 'text-black';
       labelEl.textContent = opt.label;
       content.append(labelEl);
 

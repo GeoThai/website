@@ -1,6 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import { csvCell, decodeCsvBytes, guessColumns, parseCsv, serializeCsv } from './csv';
+import {
+  csvCell,
+  decodeCsvBytes,
+  guessColumns,
+  parseCsv,
+  resolveColumns,
+  serializeCsv,
+} from './csv';
 
 test('decodeCsvBytes reads UTF-8 with and without a BOM', () => {
   const encoder = new TextEncoder();
@@ -115,6 +122,32 @@ test('guessColumns reads Bangkok headers', () => {
 
 test('guessColumns returns -1 for missing columns', () => {
   expect(guessColumns(['name', 'note'])).toEqual({
+    subdistrict: -1,
+    district: -1,
+    province: -1,
+    postalCode: -1,
+  });
+});
+
+test('resolveColumns preserves manual selections when headers stay unchanged', () => {
+  const manual = { subdistrict: 0, district: 1, province: 2, postalCode: -1 };
+
+  expect(resolveColumns(['col_a', 'col_b', 'col_c'], manual, ['col_a', 'col_b', 'col_c'])).toEqual(
+    manual,
+  );
+  expect(resolveColumns(['col_a', 'col_b'], manual, ['ตำบล', 'อำเภอ', 'จังหวัด'])).toEqual({
+    subdistrict: 0,
+    district: 1,
+    province: 2,
+    postalCode: -1,
+  });
+  expect(resolveColumns([], manual, ['แขวง', 'เขต', 'จังหวัด'])).toEqual({
+    subdistrict: 0,
+    district: 1,
+    province: 2,
+    postalCode: -1,
+  });
+  expect(resolveColumns(['col_a', 'col_b'], manual, [])).toEqual({
     subdistrict: -1,
     district: -1,
     province: -1,

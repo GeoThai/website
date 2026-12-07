@@ -200,6 +200,22 @@ export function guessColumns(headers: string[]): ColumnMap {
 }
 
 /**
+ * Keeps existing manual column selections when table headers have not changed; otherwise guesses.
+ */
+export function resolveColumns(
+  prevHeaders: string[],
+  prevColumns: ColumnMap,
+  nextHeaders: string[],
+): ColumnMap {
+  const unchanged =
+    prevHeaders.length > 0 &&
+    prevHeaders.length === nextHeaders.length &&
+    prevHeaders.every((header, i) => header === nextHeaders[i]);
+
+  return unchanged ? prevColumns : guessColumns(nextHeaders);
+}
+
+/**
  * Wraps one cell in quotes when it holds the delimiter, a quote or a line break.
  *
  * @param text - The cell text.

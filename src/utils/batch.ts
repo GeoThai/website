@@ -1,8 +1,8 @@
-export type BatchArea = { code: string; name_th: string; name_en: string };
+type BatchArea = { code: string; name_th: string; name_en: string };
 
-export type BatchDistrict = BatchArea & { province_code: string };
+type BatchDistrict = BatchArea & { province_code: string };
 
-export type BatchSubdistrict = BatchArea & {
+type BatchSubdistrict = BatchArea & {
   district_code: string;
   province_code: string;
   postal_codes: string[];
@@ -51,7 +51,7 @@ export type BatchMatcher = {
 
 export type MatchStatus = 'matched' | 'resolved' | 'ambiguous' | 'abolished' | 'unmatched';
 
-export type BatchQuery = {
+type BatchQuery = {
   subdistrict: string;
   district: string;
   province: string;
@@ -69,7 +69,7 @@ export type BatchRow = {
   note?: string;
 };
 
-export type BatchSummary = {
+type BatchSummary = {
   total: number;
   matched: number;
   resolved: number;

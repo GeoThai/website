@@ -110,7 +110,7 @@ const actionButtonClass =
           <span aria-hidden="true">·</span>
           <span data-pg-size>{initialSize}</span>
           <span aria-hidden="true">·</span>
-          <span data-pg-type class="truncate">application/json; charset=utf-8</span>
+          <span data-pg-type class="truncate">application/json</span>
         </div>
 
         <div class="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -143,43 +143,10 @@ const actionButtonClass =
 </div>
 
 <script>
+  import { normalizeApiPath } from '@/utils/api';
   import { bytes } from '@/utils/format';
 
   const encoder = new TextEncoder();
-
-  const normalizeApiPath = (raw: string, baseSiteOrigin: string): string | null => {
-    const trimmed = raw.trim();
-    if (!trimmed) return null;
-
-    let parsed: URL;
-    if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('//')) {
-      try {
-        parsed = new URL(trimmed, location.origin);
-      } catch {
-        return null;
-      }
-      if (parsed.origin !== location.origin && parsed.origin !== baseSiteOrigin) {
-        return null;
-      }
-    } else if (trimmed.startsWith('/')) {
-      try {
-        parsed = new URL(trimmed, location.origin);
-      } catch {
-        return null;
-      }
-    } else if (trimmed.startsWith('api/')) {
-      try {
-        parsed = new URL(`/${trimmed}`, location.origin);
-      } catch {
-        return null;
-      }
-    } else {
-      return null;
-    }
-
-    if (!parsed.pathname.startsWith('/api/')) return null;
-    return `${parsed.pathname}${parsed.search}`;
-  };
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-api-playground]')) {
     const baseSite = (root.dataset.siteUrl ?? 'https://geothai.fasu.dev').replace(/\/+$/, '');
@@ -239,7 +206,7 @@ const actionButtonClass =
     };
 
     const runRequest = async (rawValue: string, scrollTab = false) => {
-      const normalized = normalizeApiPath(rawValue, baseSiteOrigin);
+      const normalized = normalizeApiPath(rawValue, baseSiteOrigin, location.origin);
       syncTabs(normalized, scrollTab);
 
       if (!normalized) {
@@ -340,7 +307,7 @@ const actionButtonClass =
     }
 
     input.addEventListener('input', () => {
-      const normalized = normalizeApiPath(input.value, baseSiteOrigin);
+      const normalized = normalizeApiPath(input.value, baseSiteOrigin, location.origin);
       syncTabs(normalized, false);
       if (normalized) {
         currentPath = normalized;
@@ -377,7 +344,7 @@ const actionButtonClass =
     };
 
     bindCopy(copyUrlBtn, () => {
-      const normalized = normalizeApiPath(input.value, baseSiteOrigin);
+      const normalized = normalizeApiPath(input.value, baseSiteOrigin, location.origin);
       return `${baseSite}${normalized ?? currentPath}`;
     });
 

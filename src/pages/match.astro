@@ -199,11 +199,19 @@ const filters = [
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
-            <Button data-action="export" size="sm" href="#" download="geothai-matched.csv">
+            <Button
+              data-action="export"
+              size="sm"
+              href="#"
+              aria-disabled="true"
+              class="pointer-events-none opacity-45"
+            >
               <Icon name="solar:download-minimalistic-linear" class="size-4" aria-hidden="true" />
               Export CSV (UTF-8 BOM)
             </Button>
-            <Button data-action="copy" variant="quiet" size="sm">Copy TSV</Button>
+            <Button data-action="copy" variant="quiet" size="sm" class="disabled:opacity-45">
+              Copy TSV
+            </Button>
           </div>
         </div>
 
@@ -286,6 +294,7 @@ const filters = [
     decodeCsvBytes,
     guessColumns,
     parseCsv,
+    resolveColumns,
     serializeCsv,
   } from '@/utils/csv';
   import { num } from '@/utils/format';
@@ -395,7 +404,11 @@ const filters = [
     if (exportUrl) URL.revokeObjectURL(exportUrl);
 
     if (!headers.length || !results.length) {
-      exportLink.href = '#';
+      exportLink.removeAttribute('href');
+      exportLink.removeAttribute('download');
+      exportLink.setAttribute('aria-disabled', 'true');
+      exportLink.classList.add('pointer-events-none', 'opacity-45');
+      if (copyButton) copyButton.disabled = true;
       exportUrl = undefined;
       return;
     }
@@ -404,6 +417,10 @@ const filters = [
     const csv = serializeCsv(table.headers, table.rows, { delimiter: ',', bom: true });
     exportUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     exportLink.href = exportUrl;
+    exportLink.download = 'geothai-matched.csv';
+    exportLink.removeAttribute('aria-disabled');
+    exportLink.classList.remove('pointer-events-none', 'opacity-45');
+    if (copyButton) copyButton.disabled = false;
   }
 
   function renderResults() {
@@ -609,15 +626,18 @@ const filters = [
     renderResults();
   }
 
-  function loadText(text: string, sourceNote = '') {
+  function loadText(text: string, options: { note?: string; resetColumns?: boolean } = {}) {
+    const { note = '', resetColumns = false } = options;
     const parsed = parseCsv(text);
+    columns = resetColumns
+      ? guessColumns(parsed.headers)
+      : resolveColumns(headers, columns, parsed.headers);
     headers = parsed.headers;
     rawRows = parsed.rows;
-    columns = guessColumns(headers);
     renderColumnButtons();
 
     if (inputStatus) {
-      inputStatus.textContent = sourceNote;
+      inputStatus.textContent = note;
     }
 
     runMatch();
@@ -633,7 +653,7 @@ const filters = [
         ? `Loaded ${file.name} (decoded as Windows-874)`
         : `Loaded ${file.name}`;
     if (fileLabel) fileLabel.textContent = file.name;
-    loadText(text, note);
+    loadText(text, { note, resetColumns: true });
   }
 
   for (const key of Object.keys(colButtons) as (keyof ColumnMap)[]) {
@@ -685,7 +705,7 @@ const filters = [
     inputEl.value = inputEl.dataset.sample ?? '';
     if (fileLabel) fileLabel.textContent = 'Drop a .csv / .tsv file here (UTF-8 or Windows-874)';
     activeFilter = 'all';
-    loadText(inputEl.value);
+    loadText(inputEl.value, { resetColumns: true });
   });
 
   document.querySelector('[data-action="clear"]')?.addEventListener('click', () => {
@@ -693,14 +713,22 @@ const filters = [
     fileInput.value = '';
     if (fileLabel) fileLabel.textContent = 'Drop a .csv / .tsv file here (UTF-8 or Windows-874)';
     activeFilter = 'all';
-    loadText('');
+    loadText('', { resetColumns: true });
+  });
+
+  exportLink?.addEventListener('click', (e) => {
+    if (!exportUrl) e.preventDefault();
   });
 
   copyButton?.addEventListener('click', async () => {
     if (!headers.length || !results.length) return;
     const table = buildExportTable(headers, results);
     const tsv = serializeCsv(table.headers, table.rows, { delimiter: '\t', bom: false });
-    await navigator.clipboard.writeText(tsv);
+    try {
+      await navigator.clipboard.writeText(tsv);
+    } catch {
+      return;
+    }
     const original = copyButton.textContent;
     copyButton.textContent = 'Copied TSV';
     window.setTimeout(() => {
@@ -732,5 +760,5 @@ const filters = [
     });
   }
 
-  loadText(inputEl.value);
+  loadText(inputEl.value, { resetColumns: true });
 </script>

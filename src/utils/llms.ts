@@ -223,7 +223,7 @@ Static, read-only JSON endpoints served from ${site} with zero authentication, \
 \`\`\`ts
 const res = await fetch('${site}/api/v1/postal-codes/10200.json');
 const { data } = await res.json();
-console.log(data.subdistricts.length);
+console.log(data.length);
 \`\`\`
 
 ## Table Schemas

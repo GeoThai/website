@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 
 import type { DataPackage, District, Province, Subdistrict } from '@/lib/data';
 
@@ -15,6 +16,7 @@ import {
   buildProvinceDistrictsPayload,
   buildProvincesPayload,
   jsonResponse,
+  normalizeApiPath,
 } from './api';
 import type { AbolishedArea } from './downloads';
 
@@ -459,5 +461,57 @@ describe('buildOpenApiSpec', () => {
       expect(value.startsWith('#/components/schemas/')).toBe(true);
       expect(schemaNames).toContain(value.replace('#/components/schemas/', ''));
     }
+  });
+});
+
+describe('normalizeApiPath', () => {
+  const baseOrigin = 'https://geothai.fasu.dev';
+  const localOrigin = 'http://127.0.0.1:8788';
+
+  test('accepts relative, bare and same-origin /api/v1/ endpoint paths', () => {
+    expect(normalizeApiPath('/api/v1/meta.json', baseOrigin, localOrigin)).toBe(
+      '/api/v1/meta.json',
+    );
+    expect(normalizeApiPath('api/v1/provinces/10.json', baseOrigin, localOrigin)).toBe(
+      '/api/v1/provinces/10.json',
+    );
+    expect(
+      normalizeApiPath(
+        'https://geothai.fasu.dev/api/v1/postal-codes/10200.json',
+        baseOrigin,
+        localOrigin,
+      ),
+    ).toBe('/api/v1/postal-codes/10200.json');
+    expect(
+      normalizeApiPath('http://127.0.0.1:8788/api/v1/districts/8405.json', baseOrigin, localOrigin),
+    ).toBe('/api/v1/districts/8405.json');
+  });
+
+  test('rejects /api/, bare /api/v1/, traversal and external origins', () => {
+    expect(normalizeApiPath('', baseOrigin, localOrigin)).toBeNull();
+    expect(normalizeApiPath('/api/', baseOrigin, localOrigin)).toBeNull();
+    expect(normalizeApiPath('/api', baseOrigin, localOrigin)).toBeNull();
+    expect(normalizeApiPath('/api/index.html', baseOrigin, localOrigin)).toBeNull();
+    expect(normalizeApiPath('/api/v1/', baseOrigin, localOrigin)).toBeNull();
+    expect(normalizeApiPath('https://geothai.fasu.dev/api/', baseOrigin, localOrigin)).toBeNull();
+    expect(
+      normalizeApiPath('https://evil.example/api/v1/meta.json', baseOrigin, localOrigin),
+    ).toBeNull();
+    expect(normalizeApiPath('/api/v1/../../index.html', baseOrigin, localOrigin)).toBeNull();
+  });
+});
+
+describe('public/_headers /api/v1/* rule', () => {
+  test('sets CORS and Cache-Control without overriding Content-Type on 404 HTML', () => {
+    const headersFile = readFileSync(new URL('../../public/_headers', import.meta.url), 'utf8');
+    const block = headersFile
+      .trim()
+      .split(/\n\s*\n/)
+      .find((section) => section.startsWith('/api/v1/*\n'));
+
+    expect(block).toBeDefined();
+    expect(block).toContain('Access-Control-Allow-Origin: *');
+    expect(block).toContain('Cache-Control: public, max-age=3600, stale-while-revalidate=86400');
+    expect(block).not.toContain('Content-Type');
   });
 });

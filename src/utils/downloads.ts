@@ -48,7 +48,7 @@ export type PreviewTable = {
   rows: string[][];
 };
 
-export type DownloadsCatalog = {
+type DownloadsCatalog = {
   bundles: DownloadFile[];
   csvFiles: DownloadFile[];
   jsonFiles: DownloadFile[];

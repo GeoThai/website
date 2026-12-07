@@ -174,6 +174,8 @@ test('renderLlmsFull writes a self-contained reference with code, schemas and bo
   expect(text).toContain(`${ctx.siteUrl}/api/v1/abolished.json`);
   expect(text).toContain(`${ctx.siteUrl}/api/v1/openapi.json`);
   expect(text).toContain(`${ctx.siteUrl}/api/v1/postal-codes/10200.json`);
+  expect(text).toContain('console.log(data.length);');
+  expect(text).not.toContain('data.subdistricts');
   expect(text).toContain('api_version: "1"');
   expect(text).toContain(`${ctx.siteUrl}/match/`);
 });

@@ -3,29 +3,22 @@ import type { DataPackage, District, Province, Subdistrict } from '@/lib/data';
 import type { AbolishedArea } from './downloads';
 
 export const API_VERSION = '1' as const;
-export const API_BASE = '/api/v1' as const;
 export const API_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' } as const;
 
-export type ApiEnvelope<T> = {
-  api_version: typeof API_VERSION;
-  data_version: string;
-  data: T;
-};
-
-export type ProvinceDetail = Province & {
+type ProvinceDetail = Province & {
   district_count: number;
   subdistrict_count: number;
   postal_codes: string[];
   districts_url: string;
 };
 
-export type DistrictDetail = District & {
+type DistrictDetail = District & {
   subdistrict_count: number;
   postal_codes: string[];
   subdistricts_url: string;
 };
 
-export type EnrichedSubdistrict = Subdistrict & {
+type EnrichedSubdistrict = Subdistrict & {
   district: District;
   province: Province;
 };
@@ -39,6 +32,44 @@ const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
 
 export const jsonResponse = (payload: unknown): Response =>
   new Response(JSON.stringify(payload), { headers: API_HEADERS });
+
+export function normalizeApiPath(
+  raw: string,
+  baseSiteOrigin: string,
+  currentOrigin: string,
+): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  let parsed: URL;
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith('//')) {
+    try {
+      parsed = new URL(trimmed, currentOrigin);
+    } catch {
+      return null;
+    }
+    if (parsed.origin !== currentOrigin && parsed.origin !== baseSiteOrigin) {
+      return null;
+    }
+  } else if (trimmed.startsWith('/')) {
+    try {
+      parsed = new URL(trimmed, currentOrigin);
+    } catch {
+      return null;
+    }
+  } else if (trimmed.startsWith('api/')) {
+    try {
+      parsed = new URL(`/${trimmed}`, currentOrigin);
+    } catch {
+      return null;
+    }
+  } else {
+    return null;
+  }
+
+  if (!parsed.pathname.startsWith('/api/v1/') || parsed.pathname === '/api/v1/') return null;
+  return `${parsed.pathname}${parsed.search}`;
+}
 
 export function buildMetaPayload(input: { datapackage: DataPackage; postalCodeCount: number }) {
   const { datapackage, postalCodeCount } = input;

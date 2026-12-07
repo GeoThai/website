@@ -3,21 +3,23 @@
 [![CI](https://github.com/GeoThai/website/actions/workflows/ci.yml/badge.svg)](https://github.com/GeoThai/website/actions/workflows/ci.yml)
 [![Deploy](https://github.com/GeoThai/website/actions/workflows/deploy.yml/badge.svg)](https://github.com/GeoThai/website/actions/workflows/deploy.yml)
 
-The website for [GeoThai/data](https://github.com/GeoThai/data): every province, district, subdistrict and postal code of Thailand, one page each.
+The website for [GeoThai/data](https://github.com/GeoThai/data): every province, district, subdistrict and postal code of Thailand, one page each, plus a data catalog, browser CSV DOPA matcher, choropleth map tool, and static HTTP JSON API.
 
 Live at [geothai.fasu.dev](https://geothai.fasu.dev).
 
 ## What it builds
 
-| Pages                      |   Count | Example                                                |
-| -------------------------- | ------: | ------------------------------------------------------ |
-| Home, Docs, Changelog, Map |       4 | `/map/`                                                |
-| Provinces                  |  1 + 77 | `/84-surat-thani/`                                     |
-| Districts                  |     928 | `/84-surat-thani/8405-ko-pha-ngan/`                    |
-| Subdistricts               |   7,436 | `/84-surat-thani/8405-ko-pha-ngan/840501-ko-pha-ngan/` |
-| Postal codes               | 1 + 976 | `/postal-codes/84280/`                                 |
+| Output                                                        |   Count | Example                                                   |
+| ------------------------------------------------------------- | ------: | --------------------------------------------------------- |
+| Hub pages (Home, Downloads, Docs, API, Map, Match, Changelog) |       7 | `/downloads/`, `/match/`, `/api/`                         |
+| Provinces                                                     |  1 + 77 | `/84-surat-thani/`                                        |
+| Districts                                                     |     928 | `/84-surat-thani/8405-ko-pha-ngan/`                       |
+| Subdistricts                                                  |   7,436 | `/84-surat-thani/8405-ko-pha-ngan/840501-ko-pha-ngan/`    |
+| Postal codes                                                  | 1 + 976 | `/postal-codes/84280/`                                    |
+| Static HTTP API v1 + OpenAPI 3.1                              |   2,990 | `/api/v1/postal-codes/10200.json`, `/api/v1/openapi.json` |
+| LLM & search indexes                                          |       3 | `/llms.txt`, `/llms-full.txt`, `/data/search.json`        |
 
-Every page is static HTML. The area and postal code pages have an SVG map from [`@geothai/maps`](https://github.com/GeoThai/maps), drawn at build time, with tooltips and zoom. The map page draws a pasted table in the browser. The build also writes `data/search.json` for the search on the home page, a sitemap and JSON-LD for search engines.
+Every page is static HTML. The area and postal code pages include an SVG map from [`@geothai/maps`](https://github.com/GeoThai/maps), drawn at build time, with tooltips and zoom. `/downloads/` lists all CSV (UTF-8 BOM), JSON, GeoJSON, TopoJSON and Datawrapper files with live column previews; `/match/` attaches official 6-digit DOPA codes to uploaded or pasted CSVs in the browser using [`@geothai/core`](https://github.com/GeoThai/npm-packages); `/map/` turns a pasted table into a filled choropleth map; `/api/` documents and tests the 2,990 static `/api/v1/*` JSON files. The build also emits `llms.txt`, `llms-full.txt`, `data/search.json`, a sitemap (HTML pages only) and JSON-LD for search engines.
 
 ## Requirements
 
@@ -31,52 +33,56 @@ bun install
 bun run dev
 ```
 
-The dev server runs at `http://localhost:4321`. Every URL ends with `/`, so open `/provinces/`, not `/provinces`.
+The dev server runs at `http://localhost:4321`. Every HTML URL ends with `/`, so open `/provinces/`, not `/provinces`.
 
 ## Commands
 
-| Command             | What it does                                      |
-| ------------------- | ------------------------------------------------- |
-| `bun run dev`       | Starts the dev server                             |
-| `bun run build`     | Builds the site into `dist/`                      |
-| `bun run preview`   | Serves `dist/` to check a build                   |
-| `bun run check`     | Runs Biome: format, lint and Tailwind class rules |
-| `bun run check:fix` | Runs Biome and applies the safe fixes             |
-| `bun run typecheck` | Runs `astro check`                                |
-| `bun run test`      | Runs the unit tests in `src/utils/`               |
+| Command             | What it does                                                       |
+| ------------------- | ------------------------------------------------------------------ |
+| `bun run dev`       | Starts the dev server                                              |
+| `bun run build`     | Builds the site into `dist/`                                       |
+| `bun run preview`   | Serves `dist/` to check a build                                    |
+| `bun run check`     | Runs Biome: format, lint and Tailwind class rules                  |
+| `bun run check:fix` | Runs Biome and applies the safe fixes                              |
+| `bun run typecheck` | Runs `astro check`                                                 |
+| `bun run test`      | Runs the unit and integration tests in `src/utils/` and `src/lib/` |
 
 Run `check`, `typecheck` and `test` before you commit. CI runs them on every push, then builds the site.
 
 ## Data
 
-The data comes from [GeoThai/data](https://github.com/GeoThai/data). To see how it is built and checked, read [How it is built](https://github.com/GeoThai/data#how-it-is-built).
+The data comes from [GeoThai/data](https://github.com/GeoThai/data) (CC BY 4.0) and boundaries from [GeoThai/boundaries](https://github.com/GeoThai/boundaries) (CC BY 3.0 IGO). To see how the data is built and checked, read [How it is built](https://github.com/GeoThai/data#how-it-is-built).
 
 The site shows one release of GeoThai/data. The release is in `data.version`, such as `v2026.10.23`.
 
 `update.yml` moves the site to each new release by itself. It runs daily and on the `data-release` event that GeoThai/source sends when a release ships. To move by hand, write the new release tag in `data.version` and run `bun run build`.
 
-The build reads the JSON files, `datapackage.json` and `CHANGELOG.md` of that release from `raw.githubusercontent.com`. If a file is missing, the build stops with the file name and the HTTP status.
+The build reads the JSON files, `datapackage.json` and `CHANGELOG.md` of that release from `raw.githubusercontent.com`, plus the boundaries `manifest.json`. If a file is missing, the build stops with the file name and the HTTP status.
 
 ## Project structure
 
 ```text
+public/
+└── _headers       Cloudflare Workers security, cache and CORS rules (/*, /_astro/*, /llms*.txt, /api/v1/*)
 src/
 ├── components/
-│   ├── home/      sections of the home page
+│   ├── api/       interactive API playground
 │   ├── changelog/ the map of each release
+│   ├── downloads/ catalog file lists and table column previews
+│   ├── home/      sections of the home page
 │   ├── layout/    header and footer
 │   ├── place/     parts of the area pages: heading, maps, list filter, source line
-│   └── ui/        button, input, card, container, code blocks
+│   └── ui/        button, input, card, container, code blocks, page TOC, install tabs
 ├── layouts/       Base: head tags, header, footer, smooth scroll
-├── lib/           data loading, motion, map tooltips and zoom
-├── pages/         one file per route
-├── styles/        Tailwind theme: colors, type, radius, motion
-└── utils/         pure functions with tests: slugs, search, formatting, JSON-LD, pasted tables
+├── lib/           data & downloads loading, @geothai/core matcher, custom select, motion, map zoom
+├── pages/         routes including /downloads/, /match/, /map/, /api/, /api/v1/*, /llms*.txt
+├── styles/        Tailwind theme: colors, type, radius, scrollbars, motion
+└── utils/         pure functions with tests: api/OpenAPI, batch match, csv, downloads, llms, meta, schema, search
 ```
 
 ## Deploy
 
-The site runs on Cloudflare Workers as static assets. `wrangler.jsonc` holds the settings.
+The site runs on Cloudflare Workers as static assets. `wrangler.jsonc` holds the settings and `public/_headers` configures security headers (`nosniff`, `DENY`, `Permissions-Policy`), immutable `/_astro/*` caching, `text/plain` + CORS `*` on `/llms*.txt`, and CORS `*` + `Cache-Control: public, max-age=3600, stale-while-revalidate=86400` on `/api/v1/*`.
 
 | Workflow     | When it runs           | What it does                                                                                                    |
 | ------------ | ---------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -87,7 +93,8 @@ The `production` environment on GitHub holds two secrets: `CLOUDFLARE_API_TOKEN`
 
 ## Stack
 
-- [Astro](https://astro.build) for static pages
+- [Astro](https://astro.build) for static pages and JSON/text endpoints
+- [`@geothai/core`](https://github.com/GeoThai/npm-packages) for browser CSV batch DOPA matching on `/match/`
 - [`@geothai/maps`](https://github.com/GeoThai/maps) for the maps
 - [Tailwind CSS](https://tailwindcss.com) v4 for styles
 - [GSAP](https://gsap.com) and [Lenis](https://lenis.darkroom.engineering) for motion. If the system asks for reduced motion, both stop.
@@ -99,4 +106,4 @@ The `production` environment on GitHub holds two secrets: `CLOUDFLARE_API_TOKEN`
 
 The code is [MIT](./LICENSE). The GeoThai name and logo are not part of it: see [TRADEMARKS.md](./TRADEMARKS.md).
 
-The data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). When you use the data, credit GeoThai.
+The data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Boundaries are [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). When you use them, credit GeoThai (and OCHA COD-AB / Royal Thai Survey Department for boundaries).

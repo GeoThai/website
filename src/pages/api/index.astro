@@ -110,7 +110,8 @@ const { data: subdistricts } = await (
 const pythonCode = `import json, urllib.request
 
 url = "${baseSite}/api/v1/provinces/84/districts.json"
-payload = json.load(urllib.request.urlopen(url))
+req = urllib.request.Request(url, headers={"User-Agent": "geothai-example/1.0"})
+payload = json.load(urllib.request.urlopen(req))
 
 print(payload["province"]["name_en"], len(payload["data"]))`;
 ---
@@ -328,8 +329,11 @@ print(payload["province"]["name_en"], len(payload["data"]))`;
         <ul class="mt-10 border-line border-t">
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
             <span class="font-medium font-mono text-sm md:col-span-4">Content-Type</span>
-            <span class="font-mono text-slate text-sm md:col-span-8">
-              application/json; charset=utf-8
+            <span class="text-pretty text-slate text-sm md:col-span-8">
+              <span class="font-mono text-black">application/json</span>{' '}
+              for <span class="font-mono text-black">200</span> responses (unknown paths return
+              static <span class="font-mono text-black">404</span> HTML as{' '}
+              <span class="font-mono text-black">text/html; charset=utf-8</span>)
             </span>
           </li>
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
