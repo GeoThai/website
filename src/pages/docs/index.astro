@@ -18,6 +18,7 @@ import {
   releaseUrl,
   startPlace,
 } from '@/lib/data';
+import { addressKitExamples, addressKitInstall } from '@/utils/address-kit-examples';
 import { count, num } from '@/utils/format';
 import { HUB_META } from '@/utils/meta';
 
@@ -28,6 +29,11 @@ const bangkokDistricts = districts.filter((d) => d.province_code === '10').lengt
 const samePostal = subdistricts.filter((s) => s.postal_codes.includes('10200')).length;
 const koTao = subdistricts.find((s) => s.code === '840503');
 const summary = `GeoThai is open data for ${count(datapackage.counts.provinces ?? 0, 'province')}, ${count(datapackage.counts.districts ?? 0, 'district')}, ${count(datapackage.counts.subdistricts ?? 0, 'subdistrict')} and ${count(byPostal.size, 'postal code')}.`;
+
+const releaseAssets = [
+  { name: 'geothai.xlsx', href: downloadUrl('xlsx'), what: 'Excel workbook with text DOPA codes' },
+  { name: 'geothai.sqlite', href: downloadUrl('sqlite'), what: 'Indexed SQLite database' },
+];
 
 const files = [
   { path: 'json/provinces.json', what: 'Provinces', rows: datapackage.counts.provinces },
@@ -83,6 +89,12 @@ const boundariesFiles = [
     what: 'Shared-arc TopoJSON with all 3 levels',
     count: 'All 3 levels',
     href: boundariesDownloadUrl('boundaries.topojson'),
+  },
+  {
+    name: 'boundaries-shapefile.zip',
+    what: 'ESRI Shapefiles (.shp, .dbf, .shx, .prj, UTF-8 .cpg) for QGIS & ArcGIS',
+    count: 'All 3 levels',
+    href: boundariesDownloadUrl('boundaries-shapefile.zip'),
   },
 ];
 
@@ -194,17 +206,19 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
 ---
 
 <Base jsonLd={jsonLd} title={HUB_META.docs.title} description={HUB_META.docs.description}>
-  <Container class="grid gap-10 pt-10 pb-18 md:grid-cols-5 md:gap-14 md:py-24 lg:gap-20">
+  <Container
+    class="grid gap-10 pt-10 pb-18 md:grid-cols-4 md:gap-8 md:py-24 lg:grid-cols-5 lg:gap-20"
+  >
     <PageToc label="Docs" items={nav} />
 
-    <div class="grid gap-24 md:col-span-4">
+    <div class="grid min-w-0 gap-24 md:col-span-3 lg:col-span-4">
       <section id="files" data-doc aria-labelledby="files-title" class="scroll-mt-28">
         <h1 id="files-title" class="text-title font-semibold tracking-display text-balance">
           Docs
         </h1>
         <p data-lead class="mt-5 max-w-2xl text-xl leading-normal text-pretty text-slate">
           {summary}{' '}
-          Every file below is in the{' '}
+          The tables below come from the{' '}
           <a href={REPO_URL} class="text-black underline underline-offset-4">GeoThai/data</a>{' '}
           repository, release{' '}
           <a href={releaseUrl()} class="text-black underline underline-offset-4">
@@ -234,7 +248,11 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
               บน npm), Python{' '}
               <span class="text-black">geothai</span>{' '}
               (PyPI), SVG maps{' '}
-              <span class="text-black">@geothai/maps</span>
+              <span class="text-black">@geothai/maps</span>{' '}
+              และฟอร์มที่อยู่ / address forms{' '}
+              <a href="/address-kit/" class="text-black underline underline-offset-4"
+                >@geothai/address-kit</a
+              >
             </span>
           </li>
           <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
@@ -266,9 +284,20 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
               </span>
             </li>
           ))}
+          {releaseAssets.map(({ name, href, what }) => (
+            <li data-item class="grid gap-1 border-line border-b py-4 md:grid-cols-12 md:gap-6">
+              <a
+                href={href}
+                class="wrap-anywhere font-medium underline underline-offset-4 md:col-span-5"
+              >
+                {name}
+              </a>
+              <span class="text-slate md:col-span-7">{what}</span>
+            </li>
+          ))}
         </ul>
         <div data-item class="mt-10 grid gap-4">
-          <h3 class="font-medium text-lg">Boundaries (GeoJSON &amp; TopoJSON)</h3>
+          <h3 class="font-medium text-lg">Boundaries (GeoJSON, TopoJSON &amp; Shapefile)</h3>
           <p class="max-w-2xl text-pretty text-slate">
             Boundary polygons from{' '}
             <a href={BOUNDARIES_URL} class="text-black underline underline-offset-4">
@@ -316,7 +345,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
           zero never drops. Codes nest: 10 is a province, 1001 a district in it, 100101 a
           subdistrict in that district.
         </p>
-        <div class="mt-10 grid gap-10">
+        <div class="mt-10 grid min-w-0 gap-10">
           {tables.map((t) => (
             <div data-item>
               <h3 class="font-medium text-lg">{t.name}</h3>
@@ -331,7 +360,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
               </ul>
             </div>
           ))}
-          <div data-item class="grid gap-4">
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-medium">subdistricts, one record</h3>
             <RecordBlock record={subdistrict} />
             <p class="text-slate">
@@ -340,7 +369,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
               is one cell with the codes separated by a space.
             </p>
           </div>
-          <div data-item class="grid gap-4">
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-medium">tree.json</h3>
             <CodeBlock code={treeShape} lang="json" />
             <p class="text-slate">
@@ -360,8 +389,8 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
           postal code, search by Thai or English name, and a match for hand-written addresses. Each
           data release ships as a patch version.
         </p>
-        <div class="mt-10 grid gap-10">
-          <div data-item class="grid gap-4">
+        <div class="mt-10 grid min-w-0 gap-10">
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-semibold">JavaScript</h3>
             <InstallTabs id="install-js" label="JavaScript package manager" commands={npmInstall} />
             <CodeBlock code={npmPackage} lang="js" />
@@ -374,7 +403,31 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
               </Button>
             </div>
           </div>
-          <div data-item class="grid gap-4">
+          <div data-item class="grid min-w-0 gap-4">
+            <h3 class="text-lg font-semibold">@geothai/address-kit</h3>
+            <p class="max-w-2xl text-slate">
+              Build Thai address forms with cascading fields, postal-first autofill and
+              autocomplete. Use the headless controller, HTML custom elements or React 19 hooks.
+            </p>
+            <InstallTabs
+              id="install-address-kit"
+              label="Address Kit package manager"
+              commands={addressKitInstall}
+            />
+            <CodeBlock code={addressKitExamples[0].code} lang="js" />
+            <div class="flex flex-wrap gap-3">
+              <Button href="/address-kit/#playground" variant="quiet" size="sm"
+                >Try the live playground</Button
+              >
+              <Button
+                href="https://www.npmjs.com/package/@geothai/address-kit"
+                variant="quiet"
+                size="sm"
+                >Address Kit on npm</Button
+              >
+            </div>
+          </div>
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-semibold">Python</h3>
             <InstallTabs id="install-py" label="Python package manager" commands={pypiInstall} />
             <CodeBlock code={pypiPackage} lang="python" />
@@ -397,8 +450,8 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
           GeoThai/boundaries, already projected, so a map needs no map library and renders on the
           server. Names in any form become codes with fromNames().
         </p>
-        <div class="mt-10 grid gap-10">
-          <div data-item class="grid gap-4">
+        <div class="mt-10 grid min-w-0 gap-10">
+          <div data-item class="grid min-w-0 gap-4">
             <InstallTabs
               id="install-maps"
               label="JavaScript package manager"
@@ -437,16 +490,16 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
           To read the files without a package, pin a release in the URL, so the data does not change
           under you. jsDelivr serves every file of every release.
         </p>
-        <div class="mt-10 grid gap-10">
-          <div data-item class="grid gap-4">
+        <div class="mt-10 grid min-w-0 gap-10">
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-semibold">JavaScript</h3>
             <CodeBlock code={js} lang="js" />
           </div>
-          <div data-item class="grid gap-4">
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-semibold">Python</h3>
             <CodeBlock code={python} lang="python" />
           </div>
-          <div data-item class="grid gap-4">
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-semibold">HTTP API</h3>
             <p class="max-w-2xl text-pretty text-slate">
               GeoThai also serves static, CORS-enabled JSON endpoints at{' '}
@@ -463,7 +516,7 @@ const jsonLd = await docsLd(new URL(Astro.url.pathname, Astro.site));
               </Button>
             </div>
           </div>
-          <div data-item class="grid gap-4">
+          <div data-item class="grid min-w-0 gap-4">
             <h3 class="text-lg font-semibold">Spreadsheets</h3>
             <p class="max-w-2xl text-slate">
               Download the CSV files and open them in Excel, Google Sheets or Numbers. Each file

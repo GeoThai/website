@@ -26,19 +26,19 @@ const links = [
   <Container class="relative h-16">
     <nav
       aria-label="Main"
-      class="flex h-full items-center gap-6 rounded-full bg-white/50 py-2 pr-2 pl-5 backdrop-blur-xl"
+      class="flex h-full items-center gap-2 rounded-full bg-white/50 py-2 pr-2 pl-5 backdrop-blur-xl lg:gap-6"
     >
       <a href="/" class="mr-auto">
         <span class="sr-only">GeoThai home</span>
-        <Logo class="h-10 w-auto" aria-hidden="true" />
+        <Logo class="h-10 w-auto md:max-lg:h-8" aria-hidden="true" />
       </a>
-      <ul class="flex items-center gap-1 max-md:hidden">
+      <ul class="flex items-center gap-0.5 max-md:hidden lg:gap-1">
         {links.map((l) => (
           <li>
             <a
               href={l.href}
               aria-current={l.active ? 'page' : undefined}
-              class="rounded-full px-3.5 py-2 text-slate text-sm transition-colors hover:text-black aria-[current=page]:text-black"
+              class="whitespace-nowrap rounded-full px-1.5 py-2 text-slate text-xs transition-colors hover:text-black aria-[current=page]:text-black lg:px-3.5 lg:text-sm"
             >
               {l.label}
             </a>
@@ -49,7 +49,7 @@ const links = [
         id="header-cta"
         data-collapsed={hideCta ? '' : undefined}
         inert={hideCta}
-        class="flex max-w-48 overflow-hidden rounded-full transition-all duration-700 ease-pill data-collapsed:-ml-6 data-collapsed:max-w-0 data-collapsed:opacity-0 max-md:hidden motion-reduce:transition-none"
+        class="flex max-w-48 overflow-hidden rounded-full transition-all duration-700 ease-pill data-collapsed:-ml-2 lg:data-collapsed:-ml-6 data-collapsed:max-w-0 data-collapsed:opacity-0 max-md:hidden motion-reduce:transition-none"
       >
         <Button href="/downloads/" class="whitespace-nowrap">Get the data</Button>
       </span>

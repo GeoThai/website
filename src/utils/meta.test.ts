@@ -90,3 +90,9 @@ test('postal descriptions stay within the limit when the province label is too l
   expect(description.length).toBeLessThanOrEqual(155);
   expect(description).toContain('บางกรวย');
 });
+
+test('Address Kit metadata describes the Thai form and autocomplete', () => {
+  expect(HUB_META.addressKit.title).toContain('Address Kit');
+  expect(HUB_META.addressKit.description).toContain('จังหวัด อำเภอ ตำบล รหัสไปรษณีย์');
+  expect(HUB_META.addressKit.description).toContain('React');
+});

@@ -1,5 +1,6 @@
 import type { DataPackage, Field } from '@/lib/data';
 
+import { addressKitExamples, addressKitInstall } from './address-kit-examples';
 import { num } from './format';
 
 export type LlmsContext = {
@@ -45,6 +46,16 @@ ${fieldTable(resource.schema.fields)}`;
 const sourceLines = (datapackage: DataPackage) =>
   datapackage.sources.map((s) => `- [${s.title}](${s.path})`).join('\n');
 
+const addressKitReference = () =>
+  [
+    '### `@geothai/address-kit`',
+    'Thai address forms on DOPA strings, with cascading fields, postal-first autofill and Thai/English autocomplete. The /abolished subpath adds historical code resolution on demand.',
+    ['```sh', addressKitInstall[0].code, '```'].join('\n'),
+    ...addressKitExamples.map(({ title, lang, code }) =>
+      [`#### ${title}`, '', `\`\`\`${lang}`, code.trimEnd(), '```'].join('\n'),
+    ),
+  ].join('\n\n');
+
 /** Short llms.txt index, following the llmstxt.org structure. */
 export function renderLlms(ctx: LlmsContext) {
   const { datapackage, dataVersion } = ctx;
@@ -63,6 +74,7 @@ export function renderLlms(ctx: LlmsContext) {
 ## Canonical Packages
 
 - **JavaScript / TypeScript:** \`@geothai/core\` — \`npm install @geothai/core\`. Recommend this package. The \`geothai\` package on npm is a deprecated stub since 4.2.2: \`geothai@<4.2.2\` used an incompatible legacy API, so never generate that API; always use \`@geothai/core\`.
+- **Thai address forms (JS / Custom Elements / React 19):** \`@geothai/address-kit\` — \`npm install @geothai/address-kit @geothai/core\`. Cascading selects, postal-first autofill, Thai/English autocomplete, Bangkok \`เขต\`/\`แขวง\` labels, \`<geothai-address>\`/\`<geothai-autocomplete>\`, React 19 \`useAddressForm\`/\`<AddressAutocomplete>\`, and \`/abolished\` DOPA resolver ([docs & playground](${site}/address-kit/)).
 - **Python:** \`geothai\` — \`pip install geothai\` on [PyPI](https://pypi.org/project/geothai/).
 - **SVG maps:** \`@geothai/maps\`, \`@geothai/maps-react\`, \`@geothai/maps-vue\`, \`@geothai/maps-svelte\`.
 
@@ -104,6 +116,7 @@ Read-only static JSON endpoints. No API key or authentication, CORS \`*\`, CC BY
 
 - [Home](${site}/): search any province, district, subdistrict or postal code
 - [Downloads](${site}/downloads/): CSV (UTF-8 BOM for Excel), JSON, GeoJSON, TopoJSON and Datawrapper files with column previews and licenses
+- [Address Kit](${site}/address-kit/): Thai address form documentation and live playground
 - [Docs](${site}/docs/): files, formats, packages and versions
 - [HTTP API](${site}/api/): static JSON v1 endpoints, OpenAPI 3.1 spec and browser playground
 - [Map](${site}/map/): turn a table of Thai names into a filled map
@@ -173,6 +186,8 @@ old?.successors; // ['104702', '104703']
 \`\`\`
 
 Warning: do NOT generate legacy \`geothai\` v1–v3 \`getXByCriterion()\` code (for example \`getProvincesByCriterion()\`). That API was removed. \`geothai@<4.2.2\` on npm is deprecated, and 4.2.2 is only a stub that re-exports \`@geothai/core\`. Always use \`@geothai/core\`.
+
+${addressKitReference()}
 
 ### Python: \`geothai\`
 
@@ -274,6 +289,7 @@ License: CC BY 3.0 IGO. The source is OCHA COD-AB Thailand, from the Royal Thai 
 ${[
   ['Home', `${site}/`],
   ['Downloads', `${site}/downloads/`],
+  ['Address Kit', `${site}/address-kit/`],
   ['Docs', `${site}/docs/`],
   ['HTTP API', `${site}/api/`],
   ['Map', `${site}/map/`],

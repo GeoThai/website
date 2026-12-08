@@ -1,0 +1,140 @@
+---
+import Button from '@/components/ui/button.astro';
+
+const control =
+  'min-h-12 w-full min-w-0 rounded-panel border border-line bg-white px-4 text-base outline-none transition-colors focus:border-black disabled:bg-mist disabled:text-slate';
+const fields = [
+  { name: 'province', label: 'จังหวัด' },
+  { name: 'district', label: 'อำเภอ/เขต' },
+  { name: 'subdistrict', label: 'ตำบล/แขวง' },
+];
+---
+
+<fieldset
+  id="address-playground"
+  aria-labelledby="address-form-title"
+  disabled
+  class="grid min-w-0 gap-6 rounded-panel border border-line bg-mist p-4 sm:p-6"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p id="address-form-title" class="font-medium">Address form / ฟอร์มที่อยู่</p>
+    <fieldset
+      aria-label="Address language"
+      class="flex gap-1 rounded-full border border-line bg-white p-1"
+    >
+      <button
+        type="button"
+        data-locale="th"
+        aria-pressed="true"
+        class="min-h-9 rounded-full px-3 font-medium text-sm aria-pressed:bg-black aria-pressed:text-white"
+      >
+        TH
+      </button>
+      <button
+        type="button"
+        data-locale="en"
+        aria-pressed="false"
+        class="min-h-9 rounded-full px-3 font-medium text-sm aria-pressed:bg-black aria-pressed:text-white"
+      >
+        EN
+      </button>
+    </fieldset>
+  </div>
+
+  <geothai-autocomplete id="address-search" locale="th" limit="6" class="relative block min-w-0">
+    <label for="address-query" class="mb-2 block font-medium text-sm"
+      >ค้นหาที่อยู่ / Find an address</label
+    >
+    <input
+      id="address-query"
+      type="text"
+      autocomplete="off"
+      placeholder="เกาะเต่า, Ko Tao, 84360"
+      class={control}
+    >
+  </geothai-autocomplete>
+
+  <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+    {fields.map(({ name, label }) => (
+      <label class="grid min-w-0 content-start gap-2 font-medium text-sm">
+        <span data-label={name}>{label}</span>
+        <select data-field={name} name={name} class={control}>
+          <option value="">—</option>
+        </select>
+      </label>
+    ))}
+    <div class="grid min-w-0 content-start gap-2">
+      <label for="address-postal" data-label="postalCode" class="font-medium text-sm"
+        >รหัสไปรษณีย์</label
+      >
+      <input
+        id="address-postal"
+        name="postalCode"
+        type="text"
+        maxlength="5"
+        pattern="[0-9]{5}"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="84360"
+        aria-describedby="address-postal-hint"
+        class={control}
+      >
+      <select
+        id="address-postal-options"
+        aria-label="Postal codes for this subdistrict"
+        hidden
+        class={control}
+      ></select>
+      <p id="address-postal-hint" aria-live="polite" class="text-slate text-xs">
+        Enter 5 digits to start from the postal code.
+      </p>
+    </div>
+  </div>
+
+  <div class="grid gap-2">
+    <p class="font-medium text-sm">Quick presets</p>
+    <fieldset aria-label="Quick presets" class="flex flex-wrap gap-2">
+      <Button data-preset="84360" variant="quiet" size="sm">
+        <span class="tabular-nums">84360</span>{' '}Ko Tao
+      </Button>
+      <Button data-preset="10200" variant="quiet" size="sm">
+        <span class="tabular-nums">10200</span>{' '}Phra Nakhon
+      </Button>
+      <Button data-preset="100203" variant="quiet" size="sm">
+        <span class="tabular-nums">100203</span>{' '}Two postal codes
+      </Button>
+      <Button data-preset="104701" variant="quiet" size="sm">
+        <span class="tabular-nums">104701</span>{' '}Abolished Bang Na
+      </Button>
+      <Button data-preset="reset" variant="quiet" size="sm">Reset</Button>
+    </fieldset>
+  </div>
+
+  <div class="min-w-0 rounded-panel border border-line bg-white p-4 sm:p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="font-semibold">Live resolution</h3>
+      <label class="flex min-h-10 items-center gap-2 text-sm">
+        <input id="address-prefixes" type="checkbox" checked class="accent-black">
+        Thai prefixes
+      </label>
+    </div>
+    <p id="address-formatted" aria-live="polite" class="mt-2 text-pretty text-slate"></p>
+    <div id="address-successors" hidden class="mt-3 flex flex-wrap gap-2"></div>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+      <span class="font-medium text-sm">State and resolution (JSON)</span>
+      <Button id="address-copy" variant="quiet" size="sm">Copy JSON</Button>
+    </div>
+    <pre
+      class="thin-scrollbar mt-2 min-w-0 overflow-x-auto rounded-panel bg-black p-4 font-mono text-white/90 text-xs leading-relaxed sm:p-5 sm:text-sm"
+    ><code id="address-json"></code></pre>
+    <p id="address-copy-status" role="status" class="sr-only"></p>
+  </div>
+</fieldset>
+<noscript><p class="mt-3 text-slate">Enable JavaScript to try the playground.</p></noscript>
+
+<script>
+  import { mountAddressPlayground } from './playground-client';
+
+  const root = document.querySelector<HTMLFieldSetElement>('#address-playground');
+  if (root) mountAddressPlayground(root);
+</script>

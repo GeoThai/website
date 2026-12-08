@@ -11,7 +11,7 @@ type Props = {
 const { id, label, commands } = Astro.props;
 ---
 
-<div data-tabs={id} class="grid gap-3">
+<div data-tabs={id} class="grid min-w-0 gap-3">
   <div
     role="tablist"
     aria-label={label}
@@ -34,6 +34,7 @@ const { id, label, commands } = Astro.props;
   </div>
   {commands.map((c, i) => (
     <div
+      class="min-w-0"
       role="tabpanel"
       id={`${id}-panel-${c.tool}`}
       aria-labelledby={`${id}-tab-${c.tool}`}

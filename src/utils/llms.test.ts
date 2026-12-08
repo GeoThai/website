@@ -191,3 +191,19 @@ test('renderLlmsFull writes a self-contained reference with code, schemas and bo
   expect(text).toContain('api_version: "1"');
   expect(text).toContain(`${ctx.siteUrl}/match/`);
 });
+
+test('renderLlms indexes Address Kit concisely while renderLlmsFull includes runnable examples', () => {
+  const shortText = renderLlms(ctx);
+  expect(shortText).toContain(`${ctx.siteUrl}/address-kit/`);
+  expect(shortText).toContain('npm install @geothai/address-kit @geothai/core');
+  expect(shortText).toContain('<geothai-address>');
+  expect(shortText).toContain('useAddressForm');
+  expect(shortText).not.toContain('#### Headless controller');
+
+  const fullText = renderLlmsFull(ctx);
+  expect(fullText).toContain(`${ctx.siteUrl}/address-kit/`);
+  expect(fullText).toContain('npm install @geothai/address-kit @geothai/core');
+  expect(fullText).toContain('createAddressController');
+  expect(fullText).toContain('<geothai-address');
+  expect(fullText).toContain('useAddressForm');
+});

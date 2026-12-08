@@ -6,7 +6,8 @@
       "name": "website",
       "dependencies": {
         "@astrojs/sitemap": "^3.7.4",
-        "@geothai/core": "5.0.0",
+        "@geothai/address-kit": "0.1.0",
+        "@geothai/core": "5.0.1",
         "@geothai/maps": "0.3.1",
         "@tailwindcss/vite": "^4.3.3",
         "astro": "^7.4.1",
@@ -212,7 +213,9 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@geothai/core": ["@geothai/core@5.0.0", "", {}, "sha512-Rjh9fiwbp4IqnPKxNUWoTT8MdYPnb4VcwJM/kQs7Ro0ZHReUj898eIoFWZGGm024EI9Y8RxEwLnqOY9wBtn8hA=="],
+    "@geothai/address-kit": ["@geothai/address-kit@0.1.0", "", { "dependencies": { "@geothai/core": "^5.0.0" }, "peerDependencies": { "react": ">=19" }, "optionalPeers": ["react"] }, "sha512-8T88wFKFaPtpyezaYxHWfweG6jUMXCgHc58xKBQO2974YlDLPzBE4UU2xPLX+iTUu9w0wMa2Ke07VOaYqkJhgA=="],
+
+    "@geothai/core": ["@geothai/core@5.0.1", "", {}, "sha512-80NACwffkSYDiEqGMX4w/TqdbSyib4We58XlRU59LERDZCaArcH0C/2aN/UJ4DftN9COgQSCiA8E1L8A6g2fpA=="],
 
     "@geothai/maps": ["@geothai/maps@0.3.1", "", {}, "sha512-FbJol6yB/ya116WXvks1UQ6f5sRSK1/FuDQOb2sPBkMNMERdPZ+DYbp5kdWt/vlpvXsCaJ48m11b/chg5HcoJw=="],
 

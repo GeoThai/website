@@ -39,6 +39,11 @@ export const HUB_META = {
     description:
       'ดาวน์โหลดข้อมูลจังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย CSV (UTF-8 BOM), Excel (XLSX), SQLite และขอบเขตแผนที่ GeoJSON, TopoJSON, Shapefile รหัส DOPA ครบถ้วน',
   },
+  addressKit: {
+    title: 'Address Kit · ฟอร์มที่อยู่ไทย · Thai Address Autocomplete',
+    description:
+      'Dropdown จังหวัด อำเภอ ตำบล รหัสไปรษณีย์ไทย พร้อม autocomplete และ postal-first autofill สำหรับ Vanilla JS, Custom Elements และ React 19',
+  },
   api: {
     title: 'API: ข้อมูลจังหวัด ตำบล รหัสไปรษณีย์ JSON API ฟรี · GeoThai',
     description:

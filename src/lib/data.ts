@@ -153,6 +153,30 @@ const MIT_LICENSE = 'https://opensource.org/licenses/MIT';
 const CC_BY_4_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
 const CC_BY_3_IGO_LICENSE = 'https://creativecommons.org/licenses/by/3.0/igo/';
 
+const addressKitSoftware = () =>
+  softwareSourceCode({
+    name: '@geothai/address-kit',
+    description:
+      'Thai address forms on DOPA codes with cascading selects, postal-first autofill, autocomplete, custom elements and React 19 hooks.',
+    codeRepository: `${ORG_URL}/npm-packages`,
+    programmingLanguage: ['TypeScript', 'JavaScript'],
+    url: 'https://www.npmjs.com/package/@geothai/address-kit',
+    license: [MIT_LICENSE, CC_BY_4_LICENSE],
+  });
+
+export const addressKitLd = (page: URL) =>
+  graph(
+    addressKitSoftware(),
+    webApplication({
+      name: 'GeoThai Address Kit Playground',
+      alternateName: 'ทดลองฟอร์มจังหวัด อำเภอ ตำบล และรหัสไปรษณีย์ไทย',
+      description:
+        'Try Thai address autocomplete, cascading selects, postal-first autofill and abolished DOPA code resolution in the browser.',
+      url: page.href,
+    }),
+    breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Address Kit' }], page),
+  );
+
 /** schema.org Dataset for the pinned release, built from its datapackage.json. */
 export async function datasetLd() {
   const { datapackage } = await loadData();
@@ -260,6 +284,7 @@ export async function docsLd(page: URL) {
       url: 'https://www.npmjs.com/package/@geothai/maps',
       license: [MIT_LICENSE, CC_BY_3_IGO_LICENSE],
     }),
+    addressKitSoftware(),
     breadcrumbs([{ label: 'Home', href: '/' }, { label: 'Docs' }], page),
   );
 }

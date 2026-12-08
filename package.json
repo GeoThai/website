@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
-    "@geothai/core": "5.0.0",
+    "@geothai/address-kit": "0.1.0",
+    "@geothai/core": "5.0.1",
     "@geothai/maps": "0.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.1",

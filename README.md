@@ -11,7 +11,7 @@ Live at [geothai.fasu.dev](https://geothai.fasu.dev).
 
 | Output                                                        |   Count | Example                                                   |
 | ------------------------------------------------------------- | ------: | --------------------------------------------------------- |
-| Hub pages (Home, Downloads, Docs, API, Map, Match, Changelog) |       7 | `/downloads/`, `/match/`, `/api/`                         |
+| Hub pages (Home, Downloads, Docs, API, Map, Match, Address Kit, Changelog) |       8 | `/downloads/`, `/match/`, `/api/`                         |
 | Provinces                                                     |  1 + 77 | `/84-surat-thani/`                                        |
 | Districts                                                     |     928 | `/84-surat-thani/8405-ko-pha-ngan/`                       |
 | Subdistricts                                                  |   7,436 | `/84-surat-thani/8405-ko-pha-ngan/840501-ko-pha-ngan/`    |
@@ -19,7 +19,7 @@ Live at [geothai.fasu.dev](https://geothai.fasu.dev).
 | Static HTTP API v1 + OpenAPI 3.1                              |   2,990 | `/api/v1/postal-codes/10200.json`, `/api/v1/openapi.json` |
 | LLM & search indexes                                          |       3 | `/llms.txt`, `/llms-full.txt`, `/data/search.json`        |
 
-Every page is static HTML. The area and postal code pages include an SVG map from [`@geothai/maps`](https://github.com/GeoThai/maps), drawn at build time, with tooltips and zoom. `/downloads/` lists all CSV (UTF-8 BOM), JSON, GeoJSON, TopoJSON and Datawrapper files with live column previews; `/match/` attaches official 6-digit DOPA codes to uploaded or pasted CSVs in the browser using [`@geothai/core`](https://github.com/GeoThai/npm-packages); `/map/` turns a pasted table into a filled choropleth map; `/api/` documents and tests the 2,990 static `/api/v1/*` JSON files. The build also emits `llms.txt`, `llms-full.txt`, `data/search.json`, a sitemap (HTML pages only) and JSON-LD for search engines.
+Every page is static HTML. The area and postal code pages include an SVG map from [`@geothai/maps`](https://github.com/GeoThai/maps), drawn at build time, with tooltips and zoom. `/downloads/` lists all CSV (UTF-8 BOM), JSON, GeoJSON, TopoJSON and Datawrapper files with live column previews; `/match/` attaches official 6-digit DOPA codes to uploaded or pasted CSVs in the browser using [`@geothai/core`](https://github.com/GeoThai/npm-packages); `/map/` turns a pasted table into a filled choropleth map; `/api/` documents and tests the 2,990 static `/api/v1/*` JSON files. [`/address-kit/`](https://geothai.fasu.dev/address-kit/) documents `@geothai/address-kit` and lets you try Thai address autocomplete, cascading selects, postal-first autofill and retired DOPA codes. The build also emits `llms.txt`, `llms-full.txt`, `data/search.json`, a sitemap (HTML pages only) and JSON-LD for search engines.
 
 ## Requirements
 
@@ -66,16 +66,17 @@ public/
 └── _headers       Cloudflare Workers security, cache and CORS rules (/*, /_astro/*, /llms*.txt, /api/v1/*)
 src/
 ├── components/
-│   ├── api/       interactive API playground
-│   ├── changelog/ the map of each release
-│   ├── downloads/ catalog file lists and table column previews
-│   ├── home/      sections of the home page
-│   ├── layout/    header and footer
-│   ├── place/     parts of the area pages: heading, maps, list filter, source line
-│   └── ui/        button, input, card, container, code blocks, page TOC, install tabs
+│   ├── address-kit/ interactive address form playground
+│   ├── api/         interactive API playground
+│   ├── changelog/   the map of each release
+│   ├── downloads/   catalog file lists and table column previews
+│   ├── home/        sections of the home page
+│   ├── layout/      header and footer
+│   ├── place/       parts of the area pages: heading, maps, list filter, source line
+│   └── ui/          button, input, card, container, code blocks, page TOC, install tabs
 ├── layouts/       Base: head tags, header, footer, smooth scroll
 ├── lib/           data & downloads loading, @geothai/core matcher, custom select, motion, map zoom
-├── pages/         routes including /downloads/, /match/, /map/, /api/, /api/v1/*, /llms*.txt
+├── pages/         routes including /downloads/, /match/, /address-kit/, /map/, /api/, /api/v1/*, /llms*.txt
 ├── styles/        Tailwind theme: colors, type, radius, scrollbars, motion
 └── utils/         pure functions with tests: api/OpenAPI, batch match, csv, downloads, llms, meta, schema, search
 ```
@@ -95,6 +96,7 @@ The `production` environment on GitHub holds two secrets: `CLOUDFLARE_API_TOKEN`
 
 - [Astro](https://astro.build) for static pages and JSON/text endpoints
 - [`@geothai/core`](https://github.com/GeoThai/npm-packages) for browser CSV batch DOPA matching on `/match/`
+- [`@geothai/address-kit`](https://github.com/GeoThai/npm-packages) for the `/address-kit/` Thai address form playground
 - [`@geothai/maps`](https://github.com/GeoThai/maps) for the maps
 - [Tailwind CSS](https://tailwindcss.com) v4 for styles
 - [GSAP](https://gsap.com) and [Lenis](https://lenis.darkroom.engineering) for motion. If the system asks for reduced motion, both stop.

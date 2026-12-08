@@ -3,7 +3,11 @@ import { Code } from 'astro:components';
 
 import { cn } from '@/utils/cn';
 
-type Props = { code: string; lang?: 'json' | 'js' | 'python' | 'sh'; class?: string };
+type Props = {
+  code: string;
+  lang?: 'json' | 'js' | 'python' | 'sh' | 'html' | 'tsx';
+  class?: string;
+};
 
 const { code, lang = 'sh', class: className } = Astro.props;
 ---

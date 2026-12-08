@@ -304,3 +304,26 @@ test('webApi returns a free bilingual WebAPI with optional alternateName', () =>
   });
   expect(enriched.alternateName).toBe('API ข้อมูลจังหวัด อำเภอ ตำบล และรหัสไปรษณีย์ประเทศไทย (GeoThai)');
 });
+
+test('Address Kit publishes software, playground and breadcrumb JSON-LD', async () => {
+  const { addressKitLd } = await import('@/lib/data');
+  const url = new URL('/address-kit/', page);
+  const entries = addressKitLd(url)['@graph'];
+  expect(entries.map((entry) => entry['@type'])).toEqual([
+    'SoftwareSourceCode',
+    'WebApplication',
+    'BreadcrumbList',
+  ]);
+  expect(entries[0]).toMatchObject({
+    name: '@geothai/address-kit',
+    codeRepository: 'https://github.com/GeoThai/npm-packages',
+    license: [
+      'https://opensource.org/licenses/MIT',
+      'https://creativecommons.org/licenses/by/4.0/',
+    ],
+  });
+  expect(entries[1]).toMatchObject({ url: url.href });
+  expect(entries[2]).toMatchObject({
+    itemListElement: [{ name: 'Home' }, { name: 'Address Kit', item: url.href }],
+  });
+});
